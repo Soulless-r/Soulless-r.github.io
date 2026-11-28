@@ -1,0 +1,640 @@
+#!/usr/bin/env node
+/**
+ * 零依赖静态博客构建
+ *   content/posts/*.md  ->  posts/<slug>.html + blog.html 列表 + index.html 精选 + rss.xml
+ * 用法：node scripts/build.mjs
+ */
+import fs from "node:fs";
+import { wrapRaster } from "./wrap-assets.mjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { site } from "../site.config.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = path.join(ROOT, "src");
+const POSTS_SRC = path.join(ROOT, "content", "posts");
+const POSTS_OUT = path.join(ROOT, "posts");
+const PROJECTS_SRC = path.join(ROOT, "content", "projects");
+const GALLERY_SRC = path.join(ROOT, "content", "gallery");
+const IMG_EXT = /\.(jpe?g|png|webp|avif)$/i;
+
+const read = (p) => fs.readFileSync(p, "utf8");
+const write = (p, s) => {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, s, "utf8");
+};
+const esc = (s) =>
+  String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+/* ---------- frontmatter ---------- */
+function parseFrontmatter(raw) {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (!m) return { data: {}, body: raw };
+  const data = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const i = line.indexOf(":");
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim();
+    let val = line.slice(i + 1).trim();
+    if (val.startsWith("[") && val.endsWith("]")) {
+      val = val
+        .slice(1, -1)
+        .split(",")
+        .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean);
+    } else {
+      val = val.replace(/^["']|["']$/g, "");
+    }
+    data[key] = val;
+  }
+  return { data, body: raw.slice(m[0].length) };
+}
+
+/* ---------- 行内语法 ---------- */
+function inline(text) {
+  let out = esc(text);
+  const codes = [];
+  out = out.replace(/\u0060([^\u0060]+)\u0060/g, (_, c) => {
+    codes.push(c);
+    return "\u0002" + (codes.length - 1) + "\u0003";
+  });
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(^|[\s（(、，])\*([^*\n]+)\*(?=[\s，。、）),.!?]|$)/g, "$1<em>$2</em>");
+  out = out.replace(/\u0002(\d+)\u0003/g, (_, i) => "<code>" + codes[Number(i)] + "</code>");
+  return out;
+}
+
+/* ---------- 块级语法 ---------- */
+function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const html = [];
+  const headings = [];
+  const listStack = [];
+  let i = 0;
+
+  const closeList = () => {
+    while (listStack.length) html.push("</" + listStack.pop() + ">");
+  };
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // 代码围栏
+    const fence = line.match(/^\u0060{3}\s*([\w+-]*)\s*$/);
+    if (fence) {
+      closeList();
+      const lang = fence[1] || "text";
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^\u0060{3}\s*$/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      html.push(
+        '<div class="code-block"><div class="bar"><span class="lang">' + esc(lang) +
+          '</span><button class="copy" type="button">复制</button></div><pre><code>' +
+          esc(buf.join("\n")) + "</code></pre></div>"
+      );
+      continue;
+    }
+
+    if (!line.trim()) {
+      closeList();
+      i++;
+      continue;
+    }
+
+    // 分隔线
+    if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      closeList();
+      html.push("<hr>");
+      i++;
+      continue;
+    }
+
+    // 标题
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) {
+      closeList();
+      const level = Math.min(4, Math.max(2, h[1].length));
+      const text = h[2].trim();
+      const id = "s" + (headings.length + 1);
+      headings.push({ level: level, text: text, id: id });
+      html.push('<h' + level + ' id="' + id + '">' + inline(text) + "</h" + level + ">");
+      i++;
+      continue;
+    }
+
+    // 表格
+    if (/^\|/.test(line) && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+      closeList();
+      const cells = (l) =>
+        l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const body = [];
+      while (i < lines.length && /^\|/.test(lines[i])) body.push(cells(lines[i++]));
+      html.push(
+        "<table><thead><tr>" + head.map((c) => "<th>" + inline(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          body.map((r) => "<tr>" + r.map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table>"
+      );
+      continue;
+    }
+
+    // 引用
+    if (/^>\s?/.test(line)) {
+      closeList();
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
+      html.push("<blockquote>" + renderMarkdown(buf.join("\n")).html + "</blockquote>");
+      continue;
+    }
+
+    // 列表
+    const ul = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+    if (ul || ol) {
+      const tag = ul ? "ul" : "ol";
+      if (!listStack.length || listStack[listStack.length - 1] !== tag) {
+        closeList();
+        html.push("<" + tag + ">");
+        listStack.push(tag);
+      }
+      let item = (ul || ol)[1];
+      i++;
+      while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+\.)\s+/.test(lines[i])) {
+        item += " " + lines[i].trim();
+        i++;
+      }
+      html.push("<li>" + inline(item) + "</li>");
+      continue;
+    }
+
+    // 段落
+    closeList();
+    const buf = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,4}\s|>|\||-{3,}$|\s*([-*+]|\d+\.)\s+)/.test(lines[i]) &&
+      !/^\u0060{3}/.test(lines[i])
+    ) buf.push(lines[i++]);
+    html.push("<p>" + inline(buf.join(" ")) + "</p>");
+  }
+  closeList();
+  return { html: html.join("\n"), headings: headings };
+}
+
+/* ---------- 工具 ---------- */
+const fmtDate = (iso) => String(iso).replace(/-/g, ".");
+const readTime = (md) => {
+  const plain = md
+    .replace(/\u0060{3}[\s\S]*?\u0060{3}/g, " ")
+    .replace(/[#>*_\u0060\-|]/g, " ");
+  const cjk = (plain.match(/[\u4e00-\u9fa5]/g) || []).length;
+  const words = (plain.match(/[A-Za-z0-9]+/g) || []).length;
+  return Math.max(1, Math.ceil(cjk / 340 + words / 220));
+};
+
+/* ---------- 读取文章 ---------- */
+const files = fs.existsSync(POSTS_SRC)
+  ? fs.readdirSync(POSTS_SRC).filter((f) => f.endsWith(".md"))
+  : [];
+
+const posts = files
+  .map((file) => {
+    const raw = read(path.join(POSTS_SRC, file));
+    const parsed = parseFrontmatter(raw);
+    const data = parsed.data;
+    const slug = String(data.slug || file.replace(/\.md$/, "")).trim();
+    const rendered = renderMarkdown(parsed.body);
+    return {
+      slug: slug,
+      title: data.title || slug,
+      date: data.date || "1970-01-01",
+      summary: data.summary || "",
+      tags: Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [],
+      draft: String(data.draft || "").toLowerCase() === "true",
+      html: rendered.html,
+      headings: rendered.headings,
+      minutes: readTime(parsed.body),
+      url: site.base + "posts/" + slug + ".html",
+    };
+  })
+  .filter((p) => !p.draft)
+  .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+/* ---------- 读取项目 ---------- */
+const projects = (fs.existsSync(PROJECTS_SRC) ? fs.readdirSync(PROJECTS_SRC).filter((f) => f.endsWith(".md")) : [])
+  .map((file) => {
+    const data = parseFrontmatter(read(path.join(PROJECTS_SRC, file))).data;
+    const slug = file.replace(/\.md$/, "");
+    return {
+      slug: slug,
+      title: data.title || slug,
+      summary: data.summary || "",
+      year: String(data.year || ""),
+      status: data.status || "",
+      tags: Array.isArray(data.tags) ? data.tags : data.tags ? [data.tags] : [],
+      link: data.link || "",
+      repo: data.repo || "",
+    };
+  })
+  .sort((a, b) => (a.year === b.year ? a.title.localeCompare(b.title) : a.year < b.year ? 1 : -1));
+
+/* ---------- 读取相册 ---------- */
+const captionFile = path.join(GALLERY_SRC, "captions.txt");
+const captions = new Map();
+if (fs.existsSync(captionFile)) {
+  read(captionFile)
+    .split(/\r?\n/)
+    .forEach((line) => {
+      if (!line.trim() || line.trim().startsWith("#")) return;
+      const parts = line.split("|");
+      if (parts.length < 2) return;
+      captions.set(parts[0].trim(), parts.slice(1).join("|").trim());
+    });
+}
+function walkImages(dir, base) {
+  if (!fs.existsSync(dir)) return [];
+  let out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, e.name);
+    const rel = base ? base + "/" + e.name : e.name;
+    if (e.isDirectory()) out = out.concat(walkImages(abs, rel));
+    else if (IMG_EXT.test(e.name)) out.push(rel);
+  }
+  return out.sort();
+}
+
+const gallery = walkImages(GALLERY_SRC, "")
+  .map(function (rel) {
+    const slash = rel.lastIndexOf("/");
+    const cat = slash > 0 ? rel.slice(0, slash) : "其他";
+    return {
+      rel: rel,
+      cat: cat,
+      name: rel.slice(slash + 1),
+      src: site.base + "assets/gallery/" + rel.replace(IMG_EXT, ".svg"),
+      caption: captions.get(rel) || captions.get(rel.slice(slash + 1)) || "",
+    };
+  });
+
+const galleryCats = Array.from(new Set(gallery.map(function (g) { return g.cat; })));
+
+// 相册图片包成 SVG（仓库里只存文本），content/ 与原始位图都可以不部署
+const GALLERY_OUT = path.join(ROOT, "assets", "gallery");
+fs.mkdirSync(GALLERY_OUT, { recursive: true });
+gallery.forEach(function (g) {
+  wrapRaster(path.join(GALLERY_SRC, g.rel), path.join(GALLERY_OUT, g.rel.replace(IMG_EXT, ".svg")), { title: g.caption || g.name });
+});
+
+/* ---------- 片段 ---------- */
+const NAV = read(path.join(SRC, "partials/nav.html"));
+const FOOTER = read(path.join(SRC, "partials/footer.html"));
+const HEAD = read(path.join(SRC, "partials/head.html"));
+
+const yearNow = new Date().getFullYear();
+const updated = posts.length ? fmtDate(posts[0].date) : "—";
+
+const sub = (str, map) =>
+  str.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m));
+
+const ARROW =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>';
+
+function postRow(post, index, withIndex) {
+  return (
+    '<a class="post-row" data-post-row data-tags="' + esc(post.tags.join("|")) + '" href="' + post.url + '">' +
+    (withIndex ? '<span class="idx">' + String(index + 1).padStart(2, "0") + "</span>" : "") +
+    '<div class="body"><h3>' + esc(post.title) + "</h3>" +
+    (post.summary ? '<p class="sum">' + esc(post.summary) + "</p>" : "") +
+    "</div>" +
+    '<div class="side"><time datetime="' + esc(post.date) + '">' + fmtDate(post.date) + "</time>" +
+    '<span class="arrow">' + ARROW + "</span></div></a>"
+  );
+}
+
+/* ---------- 页面装配 ---------- */
+function page(opts) {
+  const head = sub(HEAD, {
+    TITLE: esc(opts.title),
+    DESC: esc(opts.desc),
+    CANONICAL: esc(opts.canonical),
+    BASE: site.base,
+    OG_TYPE: opts.ogType || "website",
+    SITE_NAME: esc(site.name),
+    PRELOAD: opts.preload || "",
+  });
+  let nav = sub(NAV, { BASE: site.base, SITE_NAME: esc(site.name) });
+  if (opts.key) nav = nav.replace('data-nav="' + opts.key + '"', 'data-nav="' + opts.key + '" aria-current="page"');
+  const footer = sub(FOOTER, {
+    BASE: site.base,
+    YEAR: String(yearNow),
+    SITE_NAME: esc(site.name),
+    AUTHOR: esc(site.author),
+    EMAIL: esc(site.email),
+    GITHUB: esc(site.links.github),
+    X: esc(site.links.x),
+  });
+  return (
+    '<!doctype html>\n<html lang="zh-CN" class="no-js">\n<head>\n' + head + "\n</head>\n<body>\n" +
+    '<a class="skip" href="#main">跳到正文</a>\n' +
+    '<div class="aurora" aria-hidden="true"></div>\n' +
+    '<div class="grain" aria-hidden="true"></div>\n' +
+    '<div class="vignette" aria-hidden="true"></div>\n' +
+    '<div class="cursor-glow" aria-hidden="true"></div>\n' +
+    nav + "\n" + opts.body + "\n" + footer + "\n" +
+    '<script src="' + site.base + 'assets/js/main.js" defer></script>\n' +
+    (opts.scripts || "") +
+    "</body>\n</html>\n"
+  );
+}
+
+const pageSrc = (name) => read(path.join(SRC, "pages", name));
+const common = {
+  BASE: site.base,
+  YEAR: String(yearNow),
+  COUNT: String(posts.length),
+  UPDATED: updated,
+  SITE_NAME: esc(site.name),
+  AUTHOR: esc(site.author),
+  EMAIL: esc(site.email),
+};
+
+/* 首页 */
+const featuredHtml = posts.slice(0, 3).map((p, idx) => postRow(p, idx, true)).join("\n");
+write(
+  path.join(ROOT, "index.html"),
+  page({
+    key: "home",
+    title: site.title,
+    desc: site.description,
+    canonical: site.url + "/",
+    preload: '<link rel="preload" as="image" href="' + site.base + 'assets/img/logo-hero.svg">',
+    body: sub(pageSrc("index.html"), Object.assign({}, common, { FEATURED: featuredHtml })),
+  })
+);
+
+/* 文章列表 */
+const tagCount = new Map();
+posts.forEach((p) => p.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) || 0) + 1)));
+const tagList = Array.from(tagCount.entries()).sort(
+  (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))
+);
+
+const filterHtml =
+  '<button class="filter" type="button" data-tag="*" aria-pressed="true">全部 <span class="mono">' +
+  posts.length + "</span></button>\n" +
+  tagList
+    .map(
+      (t) =>
+        '<button class="filter" type="button" data-tag="' + esc(t[0]) + '" aria-pressed="false">' +
+        esc(t[0]) + "</button>"
+    )
+    .join("\n");
+
+const byYear = new Map();
+posts.forEach((p) => {
+  const y = p.date.slice(0, 4);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y).push(p);
+});
+const listHtml = Array.from(byYear.entries())
+  .map(
+    (entry) =>
+      '<section data-year-group>\n<div class="year-label">' + entry[0] + "</div>\n" +
+      '<div class="featured">' +
+      entry[1].map((p, i) => postRow(p, i, true)).join("\n") +
+      "</div>\n</section>"
+  )
+  .join("\n");
+
+write(
+  path.join(ROOT, "blog.html"),
+  page({
+    key: "blog",
+    title: "文章 · " + site.name,
+    desc: "全部文章：设计、前端工程与写作方法。" + site.description,
+    canonical: site.url + "/blog.html",
+    body: sub(pageSrc("blog.html"), Object.assign({}, common, { FILTERS: filterHtml, LIST: listHtml })),
+  })
+);
+
+/* 关于 */
+write(
+  path.join(ROOT, "about.html"),
+  page({
+    key: "about",
+    title: "关于 · " + site.name,
+    desc: "关于 " + site.author + "。" + site.description,
+    canonical: site.url + "/about.html",
+    body: sub(pageSrc("about.html"), common),
+  })
+);
+
+/* 项目 */
+const projectCards = projects
+  .map((p) => {
+    const links = [];
+    if (p.link) links.push('<a class="plink" href="' + esc(p.link) + '" target="_blank" rel="noopener">访问 ' + ARROW + "</a>");
+    if (p.repo) links.push('<a class="plink" href="' + esc(p.repo) + '" target="_blank" rel="noopener">仓库 ' + ARROW + "</a>");
+    return (
+      '<article class="project-card glass" data-reveal>' +
+      '<div class="pc-top">' +
+      (p.status ? '<span class="pc-status">' + esc(p.status) + "</span>" : "") +
+      (p.year ? '<span class="pc-year mono">' + esc(p.year) + "</span>" : "") +
+      "</div>" +
+      "<h2>" + esc(p.title) + "</h2>" +
+      '<p class="pc-sum">' + esc(p.summary) + "</p>" +
+      '<div class="pc-foot">' +
+      '<div class="chips chips--sm">' + p.tags.map((t) => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>" +
+      (links.length ? '<div class="pc-links">' + links.join("") + "</div>" : "") +
+      "</div></article>"
+    );
+  })
+  .join("\n");
+
+write(
+  path.join(ROOT, "projects.html"),
+  page({
+    key: "projects",
+    title: "项目 · " + site.name,
+    desc: "幺然做过的脚本、工具与硬件折腾：" + projects.map((p) => p.title).join("、") + "。",
+    canonical: site.url + "/projects.html",
+    body: sub(pageSrc("projects.html"), Object.assign({}, common, { PROJECTS: projectCards || '<p class="gallery-note">还没有项目，先在 content/projects/ 里放一个 .md。</p>' })),
+  })
+);
+
+/* 相册 */
+const galleryItems = gallery
+  .map(
+    (g, i) =>
+      '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) + '" data-full="' + esc(g.src) +
+      '" data-caption="' + esc(g.caption) + '" aria-label="放大查看：' + esc(g.caption || g.name) + '">' +
+      '<img src="' + esc(g.src) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">' +
+      (g.caption ? '<span class="gal-cap">' + esc(g.caption) + "</span>" : "") +
+      "</button>"
+  )
+  .join("\n");
+
+const galleryFilters =
+  '<button class="filter" type="button" data-cat="*" aria-pressed="true">全部 <span class="mono">' +
+  gallery.length + "</span></button>\n" +
+  galleryCats
+    .map(function (c) {
+      const n = gallery.filter(function (g) { return g.cat === c; }).length;
+      return '<button class="filter" type="button" data-cat="' + esc(c) + '" aria-pressed="false">' + esc(c) + ' <span class="mono">' + n + "</span></button>";
+    })
+    .join("\n");
+
+write(
+  path.join(ROOT, "gallery.html"),
+  page({
+    key: "gallery",
+    title: "相册 · " + site.name,
+    desc: "幺然的航拍与日常记录，共 " + gallery.length + " 张。" + (galleryCats.length ? "分类：" + galleryCats.join("、") + "。" : ""),
+    canonical: site.url + "/gallery.html",
+    scripts: '<script src="' + site.base + 'assets/js/gallery.js" defer></script>\n',
+    body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">还没有照片，先把图片放进 content/gallery/。</p>' })),
+  })
+);
+
+/* 留言板 */
+const turnstile = site.turnstileSiteKey
+  ? '<div class="cf-turnstile" data-sitekey="' + esc(site.turnstileSiteKey) + '" data-theme="dark"></div>\n' +
+    '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+  : '<p class="gallery-note">人机校验未配置：本地预览直接可发。上线时在 site.config.mjs 填 turnstileSiteKey。</p>';
+
+write(
+  path.join(ROOT, "board.html"),
+  page({
+    key: "board",
+    title: "留言板 · " + site.name,
+    desc: "给幺然留言：不用登录，写两句就走。",
+    canonical: site.url + "/board.html",
+    scripts: '<script src="' + site.base + 'assets/js/board.js" defer></script>\n',
+    body: sub(pageSrc("board.html"), Object.assign({}, common, { TURNSTILE: turnstile })),
+  })
+);
+
+/* 404 */
+write(
+  path.join(ROOT, "404.html"),
+  page({
+    key: "",
+    title: "页面不存在 · " + site.name,
+    desc: "这个地址没有内容。",
+    canonical: site.url + "/404.html",
+    body: sub(pageSrc("404.html"), common),
+  })
+);
+
+/* ---------- 文章页 ---------- */
+const postTpl = read(path.join(SRC, "post.html"));
+posts.forEach((post, idx) => {
+  const prev = posts[idx + 1];
+  const next = posts[idx - 1];
+
+  const toc =
+    '<span class="title">本页目录</span><ol>' +
+    post.headings
+      .map((h) => '<li class="lvl-' + h.level + '"><a href="#' + h.id + '">' + esc(h.text) + "</a></li>")
+      .join("") +
+    "</ol>";
+
+  const navLink = (p, dir, cls) =>
+    p
+      ? '<a class="' + cls + '" href="' + p.url + '"><span class="dir">' + dir +
+        '</span><span class="t">' + esc(p.title) + "</span></a>"
+      : "<span></span>";
+
+  const body = sub(postTpl, {
+    BASE: site.base,
+    TITLE: esc(post.title),
+    SUMMARY: esc(post.summary),
+    DATE: fmtDate(post.date),
+    ISO: esc(post.date),
+    READ: String(post.minutes),
+    TAGS: post.tags.map((t) => '<span class="chip">' + esc(t) + "</span>").join(" "),
+    TOC: toc,
+    CONTENT: post.html,
+    PREV: navLink(prev, "上一篇", "prev"),
+    NEXT: navLink(next, "下一篇", "next"),
+    YEAR: String(yearNow),
+  });
+
+  write(
+    path.join(POSTS_OUT, post.slug + ".html"),
+    page({
+      key: "blog",
+      title: post.title + " · " + site.name,
+      desc: post.summary || site.description,
+      canonical: site.url + "/posts/" + post.slug + ".html",
+      ogType: "article",
+      body: body,
+    })
+  );
+});
+
+/* ---------- RSS ---------- */
+const rssItems = posts
+  .map(
+    (p) =>
+      "    <item>\n      <title>" + esc(p.title) + "</title>\n      <link>" + p.url + "</link>\n" +
+      "      <guid>" + p.url + "</guid>\n      <pubDate>" +
+      new Date(p.date + "T09:00:00Z").toUTCString() + "</pubDate>\n" +
+      (p.summary ? "      <description>" + esc(p.summary) + "</description>\n" : "") +
+      p.tags.map((t) => "      <category>" + esc(t) + "</category>\n").join("") +
+      "    </item>"
+  )
+  .join("\n");
+
+write(
+  path.join(ROOT, "rss.xml"),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n' +
+    "    <title>" + esc(site.title) + "</title>\n    <link>" + site.url + "/</link>\n" +
+    "    <description>" + esc(site.description) + "</description>\n    <language>zh-CN</language>\n" +
+    "    <lastBuildDate>" + new Date().toUTCString() + "</lastBuildDate>\n" +
+    '    <atom:link href="' + site.url + '/rss.xml" rel="self" type="application/rss+xml"/>\n' +
+    rssItems + "\n  </channel>\n</rss>\n"
+);
+
+/* ---------- sitemap / robots ---------- */
+const sitemapUrls = [
+  { loc: site.url + "/", pri: "1.0" },
+  { loc: site.url + "/blog.html", pri: "0.9" },
+  { loc: site.url + "/projects.html", pri: "0.8" },
+  { loc: site.url + "/gallery.html", pri: "0.7" },
+  { loc: site.url + "/board.html", pri: "0.6" },
+  { loc: site.url + "/about.html", pri: "0.6" },
+].concat(posts.map((p) => ({ loc: p.url, pri: "0.8", lastmod: p.date })));
+
+write(
+  path.join(ROOT, "sitemap.xml"),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    sitemapUrls
+      .map((u) => "  <url><loc>" + u.loc + "</loc>" + (u.lastmod ? "<lastmod>" + u.lastmod + "</lastmod>" : "") + "<priority>" + u.pri + "</priority></url>")
+      .join("\n") +
+    "\n</urlset>\n"
+);
+
+write(
+  path.join(ROOT, "robots.txt"),
+  "User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: " + site.url + "/sitemap.xml\n"
+);
+
+/* ---------- 报告 ---------- */
+console.log(
+  "built " + posts.length + " posts / " + byYear.size + " year groups / " + tagList.length + " tags / " +
+    projects.length + " projects / " + gallery.length + " photos"
+);
+posts.forEach((p) =>
+  console.log("  posts/" + p.slug + ".html  " + fmtDate(p.date) + "  " + p.minutes + "min  " + p.title)
+);

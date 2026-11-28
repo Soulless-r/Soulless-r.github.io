@@ -1,0 +1,87 @@
+(function () {
+  var gallery = document.querySelector("[data-gallery]");
+  var box = document.getElementById("lightbox");
+  if (!gallery || !box) return;
+
+  var items = Array.prototype.slice.call(gallery.querySelectorAll(".gal-item"));
+  if (!items.length) return;
+
+  var img = box.querySelector(".lb-stage img");
+  var cap = box.querySelector(".lb-stage figcaption");
+  var filters = Array.prototype.slice.call(document.querySelectorAll(".gallery-filters [data-cat]"));
+  var shown = items.slice();
+  var current = 0;
+  var lastFocus = null;
+
+  function refreshShown() {
+    shown = items.filter(function (el) { return !el.hidden; });
+  }
+
+  function show(i) {
+    if (!shown.length) return;
+    current = (i + shown.length) % shown.length;
+    var el = shown[current];
+    img.src = el.getAttribute("data-full");
+    img.alt = el.getAttribute("data-caption") || "";
+    cap.textContent = el.getAttribute("data-caption") || "";
+    cap.hidden = !cap.textContent;
+  }
+
+  function open(i) {
+    lastFocus = document.activeElement;
+    refreshShown();
+    show(i);
+    box.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    box.querySelector(".lb-close").focus();
+  }
+
+  function close() {
+    box.hidden = true;
+    img.removeAttribute("src");
+    document.documentElement.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  items.forEach(function (el) {
+    el.addEventListener("click", function () {
+      refreshShown();
+      open(shown.indexOf(el));
+    });
+  });
+
+  filters.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var want = btn.getAttribute("data-cat");
+      filters.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      items.forEach(function (el) {
+        el.hidden = want !== "*" && el.getAttribute("data-cat") !== want;
+      });
+      refreshShown();
+      if (!box.hidden) close();
+    });
+  });
+
+  box.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t === box || t.classList.contains("lb-close")) close();
+    else if (t.classList.contains("lb-prev")) show(current - 1);
+    else if (t.classList.contains("lb-next")) show(current + 1);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (box.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") show(current - 1);
+    else if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  var sx = null;
+  box.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
+    sx = null;
+  });
+})();

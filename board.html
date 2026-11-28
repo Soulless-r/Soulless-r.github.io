@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>留言板 · 幺然</title>
+<meta name="description" content="给幺然留言：不用登录，写两句就走。">
+<link rel="canonical" href="https://yaoran.example/board.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<meta name="robots" content="index,follow">
+
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="mask-icon" href="/assets/img/favicon.svg" color="#05070f">
+<link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="幺然 · RSS" href="/rss.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="留言板 · 幺然">
+<meta property="og:description" content="给幺然留言：不用登录，写两句就走。">
+<meta property="og:url" content="https://yaoran.example/board.html">
+<meta property="og:site_name" content="幺然">
+<meta property="og:image" content="/assets/img/logo-hero.svg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/css/main.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/index.html" aria-label="幺然 · 首页">
+    <img class="brand-mark" src="/assets/img/logo-mark.svg" width="34" height="34" alt="" decoding="async">
+    <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单">
+    <span></span><span></span>
+  </button>
+  <nav class="nav-links" id="nav-links" aria-label="主导航">
+    <a href="/index.html" data-nav="home">首页</a>
+    <a href="/blog.html" data-nav="blog">文章</a>
+    <a href="/projects.html" data-nav="projects">项目</a>
+    <a href="/gallery.html" data-nav="gallery">相册</a>
+    <a href="/board.html" data-nav="board" aria-current="page">留言</a>
+    <a href="/about.html" data-nav="about">关于</a>
+    <a href="/rss.xml" target="_blank" rel="noopener">RSS</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <div class="inner">
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Guests</div>
+        <h1>留言板</h1>
+        <p>不用登录，写两句就走。留言先到我这儿，审核通过后才会显示。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="container">
+      <div class="board-grid">
+        <form class="gb-form glass" id="gb-form" novalidate>
+          <div class="field">
+            <label for="gb-name">称呼</label>
+            <input id="gb-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="怎么叫你" required>
+          </div>
+          <div class="field">
+            <label for="gb-site">网址 <span class="opt">选填</span></label>
+            <input id="gb-site" name="site" type="url" maxlength="120" autocomplete="url" placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="gb-body">留言</label>
+            <textarea id="gb-body" name="body" rows="5" maxlength="600" placeholder="想说什么都行，别发广告" required></textarea>
+            <div class="counter"><span id="gb-count">0</span> / 600</div>
+          </div>
+          <p class="gallery-note">人机校验未配置：本地预览直接可发。上线时在 site.config.mjs 填 turnstileSiteKey。</p>
+          <div class="form-foot">
+            <button class="btn btn--solid" id="gb-send" type="submit">发送 <span class="arrow" aria-hidden="true">&rarr;</span></button>
+            <p class="form-msg" id="gb-msg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <div class="gb-list-wrap">
+          <div class="gb-list-head"><span class="mono" id="gb-total">&mdash;</span> 条留言</div>
+          <ul class="gb-list" id="gb-list"></ul>
+          <p class="gb-empty" id="gb-empty">还没有留言，你可以是第一个。</p>
+          <button class="btn btn--ghost" id="gb-more" type="button" hidden>看更早的</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="brand-block">
+        <a class="brand" href="/index.html">
+          <img class="brand-mark" src="/assets/img/logo-mark.svg" width="30" height="30" alt="" loading="lazy" decoding="async">
+          <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+        </a>
+        <p>一个人的工作台与日记。写漏洞笔记、拍航拍、整理课本，偶尔写点别的。</p>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h4>站点</h4>
+          <a href="/index.html">首页</a>
+          <a href="/blog.html">文章</a>
+          <a href="/projects.html">项目</a>
+          <a href="/gallery.html">相册</a>
+          <a href="/board.html">留言</a>
+          <a href="/about.html">关于</a>
+        </div>
+        <div class="col">
+          <h4>订阅</h4>
+          <a href="/rss.xml">RSS 订阅</a>
+          <a href="mailto:hi@yaoran.example">写信给我</a>
+        </div>
+        <div class="col">
+          <h4>别处</h4>
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 王一然</span>
+      <span>手写 HTML / CSS / Node · 无框架</span>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/board.js" defer></script>
+</body>
+</html>

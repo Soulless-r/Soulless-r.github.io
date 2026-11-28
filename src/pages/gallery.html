@@ -1,0 +1,33 @@
+<main id="main">
+  <header class="page-head">
+    <div class="container">
+      <div class="inner">
+        <span class="eyebrow" data-reveal>Gallery</span>
+        <h1 data-reveal style="--d:60ms">相册</h1>
+        <p class="lede" data-reveal style="--d:120ms">航拍、日常、还有些随手拍。点开可以放大看。</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="filters gallery-filters" role="group" aria-label="相册分类">
+        {{FILTERS}}
+      </div>
+      <div class="gallery" data-gallery>
+        {{ITEMS}}
+      </div>
+      <p class="gallery-note">照片放在 content/gallery/分类名/ 下面，构建时自动归类和生成这一页。</p>
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片查看" hidden>
+    <button class="lb-close" type="button" aria-label="关闭">&times;</button>
+    <button class="lb-prev" type="button" aria-label="上一张">&#8592;</button>
+    <button class="lb-next" type="button" aria-label="下一张">&#8594;</button>
+    <figure class="lb-stage">
+      <img alt="" decoding="async">
+      <figcaption></figcaption>
+    </figure>
+  </div>
+</main>

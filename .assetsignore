@@ -1,0 +1,17 @@
+# 这些不进静态资源包（functions/ 会自动部署为 Functions，不受影响）
+node_modules
+.wrangler
+.cf-tools
+shots
+src
+content
+scripts
+.dev.vars
+.env
+schema.sql
+README.md
+wrangler.toml
+package.json
+package-lock.json
+.gitignore
+*.mjs

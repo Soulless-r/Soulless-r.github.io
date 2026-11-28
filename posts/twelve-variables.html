@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>把设计系统压缩成 12 个变量 · 幺然</title>
+<meta name="description" content="大多数设计系统死于过度抽象。这次我反着来：先写 12 个变量，再看它们能不能撑起整个站点。">
+<link rel="canonical" href="https://yaoran.example/posts/twelve-variables.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<meta name="robots" content="index,follow">
+
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="mask-icon" href="/assets/img/favicon.svg" color="#05070f">
+<link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="幺然 · RSS" href="/rss.xml">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="把设计系统压缩成 12 个变量 · 幺然">
+<meta property="og:description" content="大多数设计系统死于过度抽象。这次我反着来：先写 12 个变量，再看它们能不能撑起整个站点。">
+<meta property="og:url" content="https://yaoran.example/posts/twelve-variables.html">
+<meta property="og:site_name" content="幺然">
+<meta property="og:image" content="/assets/img/logo-hero.svg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/css/main.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/index.html" aria-label="幺然 · 首页">
+    <img class="brand-mark" src="/assets/img/logo-mark.svg" width="34" height="34" alt="" decoding="async">
+    <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单">
+    <span></span><span></span>
+  </button>
+  <nav class="nav-links" id="nav-links" aria-label="主导航">
+    <a href="/index.html" data-nav="home">首页</a>
+    <a href="/blog.html" data-nav="blog" aria-current="page">文章</a>
+    <a href="/projects.html" data-nav="projects">项目</a>
+    <a href="/gallery.html" data-nav="gallery">相册</a>
+    <a href="/board.html" data-nav="board">留言</a>
+    <a href="/about.html" data-nav="about">关于</a>
+    <a href="/rss.xml" target="_blank" rel="noopener">RSS</a>
+  </nav>
+</header>
+
+<div class="reading-progress" aria-hidden="true"></div>
+<main id="main">
+  <div class="container">
+    <div class="article-layout">
+      <div class="article-main">
+        <header class="article-head">
+          <div class="inner">
+        <a class="back-link" href="/blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M12 19l-7-7 7-7"/></svg> 全部文章</a>
+        <h1>把设计系统压缩成 12 个变量</h1>
+        <div class="article-meta">
+          <time datetime="2026-11-19">2026.11.19</time>
+          <span>2 分钟阅读</span>
+          <div class="tags"><span class="chip">设计</span> <span class="chip">CSS</span></div>
+          </div>
+        </header>
+
+        <article class="prose">
+          <h2 id="s1">先承认一件事</h2>
+<p>设计系统最常见的失败方式，不是&quot;不够全&quot;，而是<strong>没人用</strong>。原因通常很朴素：变量名看不懂、层次太多、改一个颜色要翻三个文件。</p>
+<p>所以这次我把顺序反过来：不先建体系，先建<strong>约束</strong>。</p>
+<h2 id="s2">12 个变量</h2>
+<div class="code-block"><div class="bar"><span class="lang">css</span><button class="copy" type="button">复制</button></div><pre><code>:root{
+  /* 表面 */
+  --bg:        #05070f;   /* 页面底色 */
+  --glass-bg:  linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
+  --line:      rgba(255,255,255,.09);
+
+  /* 文字 */
+  --ink:       #eef2ff;   /* 主文字 */
+  --ink-2:     rgba(238,242,255,.72);  /* 正文 */
+  --ink-3:     rgba(238,242,255,.52);  /* 次要 */
+  --ink-4:     rgba(238,242,255,.34);  /* 注释 */
+
+  /* 强调 */
+  --accent:    #e2564b;
+  --glow:      #5468ff;
+
+  /* 几何 */
+  --r-lg:      26px;
+  --ease:      cubic-bezier(.22,1,.36,1);
+}</code></pre></div>
+<p>这 12 个值覆盖了这个站点的全部视觉。规则是：<strong>新增一个变量，必须删掉一个</strong>。听起来粗暴，但它逼我在&quot;真需要&quot;和&quot;看起来更专业&quot;之间做选择。</p>
+<h2 id="s3">层级靠 alpha，不靠颜色</h2>
+<p>深色界面最容易犯的错，是用五六种灰度做层级——结果每种都不够清楚。我的做法是只用一个文字色（<code>#eef2ff</code>），靠透明度分四层：100% 标题、72% 正文、52% 次要、34% 注释。</p>
+<p>好处是：换底色时层级关系自动成立，不用重新调色。</p>
+<blockquote><p>颜色越少，层级越清楚。限制不是审美的敌人，是它的前提。</p></blockquote>
+<h2 id="s4">玻璃质感的三件套</h2>
+<p>真正的&quot;液态玻璃&quot;不是一坨模糊，是三件事叠出来的：</p>
+<ol>
+<li><strong>模糊 + 饱和</strong>：<code>backdrop-filter: blur(22px) saturate(170%)</code>，模糊给柔，饱和给透</li>
+<li><strong>边缘高光</strong>：1px 的渐变描边，上沿亮、下沿暗，模拟折射</li>
+<li><strong>镜面反射</strong>：左上角一块柔光，位置固定，因为光不会跟着你转</li>
+</ol>
+<div class="code-block"><div class="bar"><span class="lang">css</span><button class="copy" type="button">复制</button></div><pre><code>.glass::before{
+  content:&quot;&quot;;
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(168deg,
+    rgba(255,255,255,.34), rgba(255,255,255,.02) 52%, rgba(255,255,255,.22));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask-composite:exclude;
+}</code></pre></div>
+<p>去掉任意一件，玻璃就变回半透明方块。</p>
+<h2 id="s5">最后</h2>
+<p>变量少不代表设计简单。它只是把复杂度从&quot;文件结构&quot;移到了&quot;每一次判断&quot;——你仍然要想清楚这一层该多亮、那个圆角该多大，只是不必再给它取名字。</p>
+          <nav class="post-nav" aria-label="上一篇 / 下一篇">
+            <a class="prev" href="/posts/why-i-write-blog.html"><span class="dir">上一篇</span><span class="t">重新开始写博客</span></a>
+            <a class="next" href="/posts/zero-dependency-blog.html"><span class="dir">下一篇</span><span class="t">零依赖静态博客：我为什么不用框架</span></a>
+          </nav>
+        </article>
+      </div>
+
+      <aside class="toc glass" aria-label="本页目录">
+        <span class="title">本页目录</span><ol><li class="lvl-2"><a href="#s1">先承认一件事</a></li><li class="lvl-2"><a href="#s2">12 个变量</a></li><li class="lvl-2"><a href="#s3">层级靠 alpha，不靠颜色</a></li><li class="lvl-2"><a href="#s4">玻璃质感的三件套</a></li><li class="lvl-2"><a href="#s5">最后</a></li></ol>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="brand-block">
+        <a class="brand" href="/index.html">
+          <img class="brand-mark" src="/assets/img/logo-mark.svg" width="30" height="30" alt="" loading="lazy" decoding="async">
+          <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+        </a>
+        <p>一个人的工作台与日记。写漏洞笔记、拍航拍、整理课本，偶尔写点别的。</p>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h4>站点</h4>
+          <a href="/index.html">首页</a>
+          <a href="/blog.html">文章</a>
+          <a href="/projects.html">项目</a>
+          <a href="/gallery.html">相册</a>
+          <a href="/board.html">留言</a>
+          <a href="/about.html">关于</a>
+        </div>
+        <div class="col">
+          <h4>订阅</h4>
+          <a href="/rss.xml">RSS 订阅</a>
+          <a href="mailto:hi@yaoran.example">写信给我</a>
+        </div>
+        <div class="col">
+          <h4>别处</h4>
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 王一然</span>
+      <span>手写 HTML / CSS / Node · 无框架</span>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js" defer></script>
+</body>
+</html>

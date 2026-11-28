@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幺然 — 漏洞、航拍与笔记</title>
+<meta name="description" content="幺然（王一然）的个人站点：网络安全笔记、无人机航拍、AI 创作与高中学习记录。深色、克制、有质感。">
+<link rel="canonical" href="https://yaoran.example/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<meta name="robots" content="index,follow">
+
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="mask-icon" href="/assets/img/favicon.svg" color="#05070f">
+<link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="幺然 · RSS" href="/rss.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="幺然 — 漏洞、航拍与笔记">
+<meta property="og:description" content="幺然（王一然）的个人站点：网络安全笔记、无人机航拍、AI 创作与高中学习记录。深色、克制、有质感。">
+<meta property="og:url" content="https://yaoran.example/">
+<meta property="og:site_name" content="幺然">
+<meta property="og:image" content="/assets/img/logo-hero.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/assets/img/logo-hero.svg">
+<link rel="stylesheet" href="/assets/css/main.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/index.html" aria-label="幺然 · 首页">
+    <img class="brand-mark" src="/assets/img/logo-mark.svg" width="34" height="34" alt="" decoding="async">
+    <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单">
+    <span></span><span></span>
+  </button>
+  <nav class="nav-links" id="nav-links" aria-label="主导航">
+    <a href="/index.html" data-nav="home" aria-current="page">首页</a>
+    <a href="/blog.html" data-nav="blog">文章</a>
+    <a href="/projects.html" data-nav="projects">项目</a>
+    <a href="/gallery.html" data-nav="gallery">相册</a>
+    <a href="/board.html" data-nav="board">留言</a>
+    <a href="/about.html" data-nav="about">关于</a>
+    <a href="/rss.xml" target="_blank" rel="noopener">RSS</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow" data-reveal>个人站点 · Portfolio &amp; Journal</span>
+        <h1 data-reveal style="--d:70ms">代码里找漏洞，<br><span class="grad">天空里找构图</span>。</h1>
+        <p class="lede" data-reveal style="--d:140ms">我是幺然（王一然），高二在读。<br>这里放漏洞笔记、航拍记录、学习整理，和一些还没做完的想法。</p>
+        <div class="hero-actions" data-reveal style="--d:210ms">
+          <a class="btn btn--primary" href="/blog.html">读文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="btn btn--ghost" href="/about.html">关于我</a>
+        </div>
+        <div class="hero-meta" data-reveal style="--d:280ms">
+          <span>文章 <b>3</b></span>
+          <span>更新 <b>2026.11.24</b></span>
+          <span>订阅 <b><a href="/rss.xml">RSS</a></b></span>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal style="--d:180ms">
+        <div class="visual-ring" aria-hidden="true"></div>
+        <div class="visual-frame">
+          <img src="/assets/img/logo-hero.svg" width="960" height="960" fetchpriority="high" decoding="async"
+               alt="R 标志主视觉：深海军蓝毛玻璃几何分体字，砖红斜切楔形作为强调">
+        </div>
+        <div class="badge badge--tl"><span class="dot" aria-hidden="true"></span>开放交流</div>
+        <div class="badge badge--br">Est. 2026 · 手写前端</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="writing">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="titles">
+          <span class="eyebrow">Selected writing</span>
+          <h2 id="writing">最近在写</h2>
+        </div>
+        <a class="back-link" href="/blog.html">全部文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+      </div>
+
+      <div class="featured">
+        <!-- FEATURED:START -->
+        <a class="post-row" data-post-row data-tags="工程|Node" href="/posts/zero-dependency-blog.html"><span class="idx">01</span><div class="body"><h3>零依赖静态博客：我为什么不用框架</h3><p class="sum">一个 150 行的构建脚本，替掉了整个博客框架。它做的事很少，但每一件我都知道为什么。</p></div><div class="side"><time datetime="2026-11-24">2026.11.24</time><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></div></a>
+<a class="post-row" data-post-row data-tags="设计|CSS" href="/posts/twelve-variables.html"><span class="idx">02</span><div class="body"><h3>把设计系统压缩成 12 个变量</h3><p class="sum">大多数设计系统死于过度抽象。这次我反着来：先写 12 个变量，再看它们能不能撑起整个站点。</p></div><div class="side"><time datetime="2026-11-19">2026.11.19</time><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></div></a>
+<a class="post-row" data-post-row data-tags="写作|方法" href="/posts/why-i-write-blog.html"><span class="idx">03</span><div class="body"><h3>重新开始写博客</h3><p class="sum">我停更了两年。不是没东西写，而是没想清楚为什么要写——这篇解释我为什么回来，以及这个站点为什么长成这样。</p></div><div class="side"><time datetime="2026-11-12">2026.11.12</time><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></div></a>
+        <!-- FEATURED:END -->
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="about-me">
+    <div class="container">
+      <div class="bento">
+        <article class="card card--about glass" data-reveal>
+          <span class="eyebrow">关于</span>
+          <h3 id="about-me">把复杂的东西做安静</h3>
+          <p>我在意两件事：结构是否清楚，细节是否值得推敲。这个站点没有框架、没有追踪脚本，只有手写的 HTML、CSS 和一点点 JavaScript。</p>
+          <a class="back-link" href="/about.html">More about me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+        </article>
+
+        <article class="card card--stack glass" data-reveal style="--d:90ms">
+          <span class="eyebrow">工具</span>
+          <h3>天天在用的东西</h3>
+          <div class="chips">
+            <span class="chip">TypeScript</span>
+            <span class="chip">CSS</span>
+            <span class="chip">Node</span>
+            <span class="chip">React</span>
+            <span class="chip">Figma</span>
+            <span class="chip">Playwright</span>
+            <span class="chip">Canvas</span>
+          </div>
+          <div class="card-stat"><b>3</b><span>篇文章</span></div>
+        </article>
+
+        <article class="card card--now glass" data-reveal style="--d:180ms">
+          <span class="eyebrow">现在</span>
+          <h3>此刻</h3>
+          <div class="now-list">
+            <li>在读《设计心理学》</li>
+            <li>在写液态玻璃的观察笔记</li>
+            <li>在学 Rust 与 WASM</li>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="cta glass" data-reveal>
+        <div class="glow-blob" aria-hidden="true"></div>
+        <div class="copy">
+          <span class="eyebrow">Subscribe</span>
+          <h2>不想被算法推荐，就订阅 RSS。</h2>
+          <p class="lede">新文章会先到你的阅读器里，没有推送、没有账号、没有统计数据。</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="/rss.xml">订阅 RSS <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="btn btn--ghost" href="mailto:hi@yaoran.example">写邮件</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="brand-block">
+        <a class="brand" href="/index.html">
+          <img class="brand-mark" src="/assets/img/logo-mark.svg" width="30" height="30" alt="" loading="lazy" decoding="async">
+          <span class="brand-text"><b>幺然</b><i>安全 · 航拍 · 笔记</i></span>
+        </a>
+        <p>一个人的工作台与日记。写漏洞笔记、拍航拍、整理课本，偶尔写点别的。</p>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h4>站点</h4>
+          <a href="/index.html">首页</a>
+          <a href="/blog.html">文章</a>
+          <a href="/projects.html">项目</a>
+          <a href="/gallery.html">相册</a>
+          <a href="/board.html">留言</a>
+          <a href="/about.html">关于</a>
+        </div>
+        <div class="col">
+          <h4>订阅</h4>
+          <a href="/rss.xml">RSS 订阅</a>
+          <a href="mailto:hi@yaoran.example">写信给我</a>
+        </div>
+        <div class="col">
+          <h4>别处</h4>
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 王一然</span>
+      <span>手写 HTML / CSS / Node · 无框架</span>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js" defer></script>
+</body>
+</html>

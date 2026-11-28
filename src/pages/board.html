@@ -1,0 +1,45 @@
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <div class="inner">
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Guests</div>
+        <h1>留言板</h1>
+        <p>不用登录，写两句就走。留言先到我这儿，审核通过后才会显示。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="container">
+      <div class="board-grid">
+        <form class="gb-form glass" id="gb-form" novalidate>
+          <div class="field">
+            <label for="gb-name">称呼</label>
+            <input id="gb-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="怎么叫你" required>
+          </div>
+          <div class="field">
+            <label for="gb-site">网址 <span class="opt">选填</span></label>
+            <input id="gb-site" name="site" type="url" maxlength="120" autocomplete="url" placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="gb-body">留言</label>
+            <textarea id="gb-body" name="body" rows="5" maxlength="600" placeholder="想说什么都行，别发广告" required></textarea>
+            <div class="counter"><span id="gb-count">0</span> / 600</div>
+          </div>
+          {{TURNSTILE}}
+          <div class="form-foot">
+            <button class="btn btn--solid" id="gb-send" type="submit">发送 <span class="arrow" aria-hidden="true">&rarr;</span></button>
+            <p class="form-msg" id="gb-msg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <div class="gb-list-wrap">
+          <div class="gb-list-head"><span class="mono" id="gb-total">&mdash;</span> 条留言</div>
+          <ul class="gb-list" id="gb-list"></ul>
+          <p class="gb-empty" id="gb-empty">还没有留言，你可以是第一个。</p>
+          <button class="btn btn--ghost" id="gb-more" type="button" hidden>看更早的</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
