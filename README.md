@@ -242,7 +242,16 @@ node scripts/open-domain-pr.mjs --dry   # 先看要提交的 JSON
 node scripts/open-domain-pr.mjs         # fork → 建分支 → 提交 domains/wyr.json → 打印开 PR 的链接
 ```
 
-打开它打印的链接，点 **Create pull request**。合并后等 5-30 分钟，`https://wyr.is-a.dev` 生效（DNS 由 is-a.dev 自动配 CNAME 到 `soulless-r.github.io`）。
+打开它打印的链接，点 **Create pull request**（这一步必须人点：fine-grained token 没有你可能没有的 `is-a-dev/register` 仓库的 PR 写权限）。PR 里那几项勾选框要全勾上（TOS / 域名结构 / 站点可访问且完整 / 与软件开发相关 / 非商用）。
+
+合并后等 5-30 分钟 DNS 生效，然后一条命令把域名接上：
+
+```powershell
+node scripts/enable-domain.mjs --check   # 只看 DNS 通没通
+node scripts/enable-domain.mjs           # 写 CNAME + 设 Pages 自定义域名 + 强制 HTTPS
+```
+
+> 顺序很重要：DNS 没通之前**不要**往仓库放 CNAME 文件，否则 `soulless-r.github.io` 会被 301 到一个还不存在的域名，站点直接打不开（本站踩过这个坑，CNAME 已暂存为 `CNAME.pending`）。
 
 ### 4. 加照片（不需要后端）
 静态托管下也能往相册加图，走命令行：

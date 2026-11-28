@@ -21,17 +21,18 @@ const token = () => {
   process.exit(1);
 };
 
+// is-a.dev 的 schema 只认 owner / records（多余字段会被 CI 判失败）
 const payload = {
   owner: { username: "", email: "" },
-  description: "幺然的个人站点：安全笔记、航拍与高中生活",
-  repo: "https://github.com/Soulless-r/Soulless-r.github.io",
   records: { CNAME: "soulless-r.github.io" }
 };
-const fileBody = JSON.stringify(payload, null, 2) + "\n";
+let fileBody = "";
 
 if (DRY) {
+  payload.owner.username = "<你的 GitHub 用户名>";
+  payload.owner.email = "<你的邮箱>";
   console.log("domains/" + SUBDOMAIN + ".json 内容：");
-  console.log(fileBody);
+  console.log(JSON.stringify(payload, null, 2));
   process.exit(0);
 }
 
@@ -61,7 +62,9 @@ const main = async () => {
   const me = await api("GET", "/user");
   payload.owner.username = me.login;
   payload.owner.email = me.email || me.login + "@users.noreply.github.com";
+  fileBody = JSON.stringify(payload, null, 2) + "\n";
   console.log("账号 " + me.login);
+  console.log("要提交的文件：\n" + fileBody);
 
   try {
     await api("GET", "/repos/" + UPSTREAM + "/contents/domains/" + SUBDOMAIN + ".json");

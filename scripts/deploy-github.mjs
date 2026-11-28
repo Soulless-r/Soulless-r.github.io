@@ -146,10 +146,7 @@ const main = async () => {
 
   console.log("\n已推送 commit " + commit.sha);
   console.log("仓库：https://github.com/" + REPO);
-  console.log("接下来（网页上点两下）：");
-  console.log("  1) Settings → Pages → Source 选 GitHub Actions");
-  console.log("  2) Settings → Pages → Custom domain 填 wyr.is-a.dev，勾 Enforce HTTPS");
-  console.log("  3) Actions 里等 Deploy site 跑完；之后域名 PR 才提得动");
+  console.log("站点：https://soulless-r.github.io/（约 1 分钟后生效）");
 };
 
 main().catch((e) => { console.error("失败：" + e.message); process.exit(1); });
