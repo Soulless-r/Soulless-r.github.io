@@ -65,11 +65,11 @@
 
   function degrade() {
     staticOnly = true;
-    if (empty) { empty.hidden = false; empty.textContent = "这个站点现在跑在纯静态托管上，没有后端，所以留言板只做展示。想留言请到 Cloudflare 版本，或直接给幺然发邮件。"; }
+    if (empty) { empty.hidden = false; empty.textContent = "留言板还在接线，暂时只能看不能写。想说话，直接写信给幺然就行。"; }
     if (totalEl) totalEl.textContent = "—";
     if (more) more.hidden = true;
     var submit = document.getElementById("gb-send");
-    if (submit) { submit.disabled = true; submit.textContent = "暂不可用"; }
+    if (submit) { submit.disabled = true; submit.textContent = "留言暂未开放"; }
     form.querySelectorAll("input, textarea").forEach(function (el) { el.disabled = true; });
     if (msg) msg.textContent = "";
   }

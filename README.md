@@ -159,6 +159,38 @@ node scripts/verify-ui.mjs
 
 ## 七、视觉与交互清单
 
+### 设计方向（写死在这里，改动前先读）
+
+- Product：幺然的技术笔记与航拍记录——一个学生的长期工作台，不是作品集陈列柜。
+- Character：exact、安静、略冷。句子短，判断明确，不喊口号。
+- World：夜间值班的仪器台 + 高空画面。冷灰蓝黑中性色，唯一强调色是 R 标志上的砖红。
+- Signature：一枚 6×6 的方形砖红记号（不是发光圆点）；正文里只在句号、状态点、小节标签上出现。
+- 一屏一个亮点：首页右侧的 R 玻璃面板、相册里的真实照片，其余位置保持安静。
+
+### 变量（assets/css/main.css 顶部）
+
+| 变量 | 值 | 用途 |
+| --- | --- | --- |
+| --bg / --bg-deep | #07080B / #050609 | 页面底、更深一层 |
+| --ink / --ink-2/3/4 | #F3F5F9 / .76 / .54 / .36 | 四级文字，同色系透明度 |
+| --line / --line-soft | .11 / .065 | 发丝分隔线 |
+| --accent | #D8554A | 砖红，唯一强调色 |
+| --r-sm / --r / --r-lg / --r-xl | 8 / 12 / 16 / 22 | 圆角阶梯，按钮只用 8 |
+| --dur / --dur-slow | .18s / .34s | 过渡时长 |
+| --ease | cubic-bezier(.2,.6,.1,1) | 全站唯一缓动 |
+
+### 明确不做的事
+
+渐变文字、彩色辉光与投影、径向色斑、霓虹描边、循环动画（呼吸/漂浮/旋转）、hover 位移超过 2px、
+每个区块都挂一个英文小标签、01/02/03 当架构、图下配说明文字、编造数据与评价。
+
+### 动效
+
+只动 transform 与 opacity，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
+滚动揭示用 IntersectionObserver（rootMargin `0px 0px -12% 0px`、threshold .08）。
+
+## 七、视觉与交互清单
+
 - **液态玻璃三件套**：`backdrop-filter: blur(22px) saturate(170%)` + `::before` 用
   `mask-composite: exclude` 做 1px 渐变描边 + `::after` 左上柔光斑。
 - **背景**：`.aurora`（4 层径向渐变，26s 缓动漂移）、`.grain`（SVG 噪点 data URI，3.5%）、`.vignette`。

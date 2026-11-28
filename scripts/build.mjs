@@ -510,7 +510,7 @@ write(
 const turnstile = site.turnstileSiteKey
   ? '<div class="cf-turnstile" data-sitekey="' + esc(site.turnstileSiteKey) + '" data-theme="dark"></div>\n' +
     '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
-  : '<p class="gallery-note">人机校验未配置：本地预览直接可发。上线时在 site.config.mjs 填 turnstileSiteKey。</p>';
+  : '';
 
 write(
   path.join(ROOT, "board.html"),
