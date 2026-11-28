@@ -5,6 +5,7 @@
  * 用法：node scripts/build.mjs
  */
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { wrapRaster } from "./wrap-assets.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -300,6 +301,16 @@ const NAV = read(path.join(SRC, "partials/nav.html"));
 const FOOTER = read(path.join(SRC, "partials/footer.html"));
 const HEAD = read(path.join(SRC, "partials/head.html"));
 
+/* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
+const ASSET_VER = (() => {
+  const h = createHash("sha1");
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js"]) {
+    const p = path.join(ROOT, rel);
+    if (fs.existsSync(p)) h.update(fs.readFileSync(p));
+  }
+  return h.digest("hex").slice(0, 8);
+})();
+
 const yearNow = new Date().getFullYear();
 const updated = posts.length ? fmtDate(posts[0].date) : "—";
 
@@ -331,6 +342,7 @@ function page(opts) {
     OG_TYPE: opts.ogType || "website",
     SITE_NAME: esc(site.name),
     PRELOAD: opts.preload || "",
+    ASSET_VER,
   });
   let nav = sub(NAV, { BASE: site.base, SITE_NAME: esc(site.name) });
   if (opts.key) nav = nav.replace('data-nav="' + opts.key + '"', 'data-nav="' + opts.key + '" aria-current="page"');
@@ -351,7 +363,7 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
     nav + "\n" + opts.body + "\n" + footer + "\n" +
-    '<script src="' + site.base + 'assets/js/main.js" defer></script>\n' +
+    '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"
   );
@@ -501,7 +513,7 @@ write(
     title: "相册 · " + site.name,
     desc: "幺然的航拍与日常记录，共 " + gallery.length + " 张。" + (galleryCats.length ? "分类：" + galleryCats.join("、") + "。" : ""),
     canonical: site.url + "/gallery.html",
-    scripts: '<script src="' + site.base + 'assets/js/gallery.js" defer></script>\n',
+    scripts: '<script src="' + site.base + 'assets/js/gallery.js?v=' + ASSET_VER + '" defer></script>\n',
     body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">还没有照片，先把图片放进 content/gallery/。</p>' })),
   })
 );
@@ -519,7 +531,7 @@ write(
     title: "留言板 · " + site.name,
     desc: "给幺然留言：不用登录，写两句就走。",
     canonical: site.url + "/board.html",
-    scripts: '<script src="' + site.base + 'assets/js/board.js" defer></script>\n',
+    scripts: '<script src="' + site.base + 'assets/js/board.js?v=' + ASSET_VER + '" defer></script>\n',
     body: sub(pageSrc("board.html"), Object.assign({}, common, { TURNSTILE: turnstile })),
   })
 );
