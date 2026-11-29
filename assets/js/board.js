@@ -65,6 +65,18 @@
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var API = isLocal ? "" : String(window.SITE_API_BASE || "").replace(/\/$/, "");
 
+  // 跨域后端可能只是「挂着不响应」，2 分钟才超时会让读者一直盯着空列表。
+  var TIMEOUT_MS = 8000;
+  function timed(url, opts) {
+    opts = opts || {};
+    if (typeof AbortController === "function") {
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    }
+    return fetch(url, opts);
+  }
+
   var staticOnly = false;
 
   function degrade() {
@@ -81,7 +93,7 @@
   function load() {
     if (staticOnly) return;
     more.disabled = true;
-    fetch(API + "/api/comments?page=board&limit=" + PAGE_SIZE + "&offset=" + offset, { headers: { accept: "application/json" } })
+    timed(API + "/api/comments?page=board&limit=" + PAGE_SIZE + "&offset=" + offset, { headers: { accept: "application/json" } })
       .then(function (r) {
         var ct = r.headers.get("content-type") || "";
         if (!r.ok || ct.indexOf("json") < 0) { degrade(); throw new Error("STATIC_ONLY"); }
@@ -99,7 +111,7 @@
         if (err && err.message === "STATIC_ONLY") return;
         if (totalEl) totalEl.textContent = "—";
         // 跨域后端拿不到（DNS/网络），不要甩英文报错给读者
-        var unreachable = err && (err.name === "TypeError" || /fetch|network/i.test(err.message || ""));
+        var unreachable = err && (err.name === "TypeError" || err.name === "AbortError" || /fetch|network/i.test(err.message || ""));
         if (empty) {
           empty.hidden = false;
           empty.textContent = unreachable
@@ -142,7 +154,7 @@
     btn.disabled = true;
     msg.textContent = "发送中…";
 
-    fetch(API + "/api/comments", {
+    timed(API + "/api/comments", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload)
@@ -158,7 +170,7 @@
       })
       .catch(function (err) {
         msg.className = "form-msg is-bad";
-        var unreachable = err && (err.name === "TypeError" || /fetch|network/i.test(err.message || ""));
+        var unreachable = err && (err.name === "TypeError" || err.name === "AbortError" || /fetch|network/i.test(err.message || ""));
         msg.textContent = unreachable ? "发不出去：后台这会儿连不上。稍后再试，或直接写信。" : err.message;
       })
       .then(function () { btn.disabled = false; });

@@ -299,3 +299,48 @@ node scripts/add-photos.mjs D:\相片\c.jpg --cat 日常 --push   # 加完顺手
 
 ### 5. 浏览器里的「上传到 GitHub」那颗按钮
 它调用的是 `/api/upload`，只有 Cloudflare Pages 版本才有。等以后愿意开一个免费 Cloudflare 账号，把同一个仓库连过去，后台的留言审核 + 上传照片就全活了。
+
+## 十二、API 走独立 Worker（2026-11-29 起的实际架构）
+
+静态站留在 GitHub Pages，后端不再依赖 Pages Functions，而是单独打成一个 Worker：
+
+```
+浏览器  https://soulless-r.github.io   ─┐
+                                       ├─ 跨域（CORS 白名单）→  https://yaoran-api.yaoran.workers.dev  →  D1
+前端    window.SITE_API_BASE           ─┘
+```
+
+### 1. 打包与本地跑
+
+```powershell
+node scripts/build-worker.mjs            # functions/ → dist-worker/worker.mjs（零依赖，自己剥 import/export）
+node --check dist-worker/worker.mjs      # 语法自检
+
+# 本地跑（Windows 必须先把 TMP 指到项目内，否则 workerd 报 CreateDirectory 拒绝访问）
+New-Item -ItemType Directory -Force .wrangler\tmp
+$env:TMP="$PWD\.wrangler\tmp"; $env:TEMP=$env:TMP
+& ..\.cf-tools\wrangler\node_modules\.bin\wrangler.cmd dev -c wrangler.worker.toml --port 8787 --local
+```
+
+本地那套 18 项接口检查（CORS 反射 / 投递 / 限流 / 登录 / 审核 / 拒绝外域 Origin）写在 `scripts/_verify-worker.mjs` 里，属于临时脚本，命名前缀 `_` 已被 gitignore。
+
+### 2. 部署
+
+MCP 的 `mcp__cloudflare-api__execute` 打 `PUT /accounts/{id}/workers/scripts/yaoran-api`（multipart：metadata JSON + worker.mjs，Blob 类型 `application/javascript+module`），metadata 在 `dist-worker/metadata.json` 里，D1 绑定 `f307a008-184b-4938-a81b-f1275387d4f7`。
+
+密钥用 `PUT …/workers/scripts/yaoran-api/secrets`：`ADMIN_PASSWORD`、`ADMIN_SECRET`；普通变量 `GITHUB_REPO`、`GITHUB_BRANCH`、`COOKIE_SAMESITE=None`（跨域 Cookie 必须 `None; Secure`，本地 wrangler 用 `Lax`）。当前线上后台口令是 `wyr-2fK9-studio-2026`，**建议尽快换掉**：改 secret 之后重新部署即可，前端不用动。
+
+### 3. 一个必须知道的事实：workers.dev 在部分网络不可用
+
+在这台机器（国内网络，2026-11-29 实测）：`yaoran-api.yaoran.workers.dev` 与 `*.pages.dev` 的 DNS 被污染（解析到 174.37.154.236 / Facebook 的 IPv6 段，curl 直接 HTTP 000），而 `www.cloudflare.com`、`soulless-r.github.io`、`api.github.com` 都正常 200。也就是说：
+
+- Worker 本身部署成功、D1 表建好了、接口逻辑本地 18 项全通过，但**在这套网络下从浏览器打不开它**；
+- 因此留言板现在会显示「留言板这会儿连不上后台，先给幺然写信吧。」，后台的登录/审核/上传也会连不上；
+- 换一个能正常解析 Cloudflare 的网络（手机流量/境外网络/公司网络）就好；也可以给 Worker 绑一个**自己的域名并托管在 Cloudflare**（Cloudflare 的边缘本身可达，被污染的只有免费子域）。
+
+同一批实测里可达的免费后端：Netlify（`*.netlify.app` 200）、Firebase Hosting（301 → 可达）。若一定要换，`functions/` 的代码是标准 Fetch 风格，搬到 Netlify Functions 只需要把 `onRequest` 改成 `export default (req) => …` 的包装层。
+
+### 4. 相册上传仍缺一枚 token
+
+`/api/upload` 与后台发文章都用 `GITHUB_TOKEN` 往仓库写 Markdown/图片。没配就返回 503 并提示。配上之后（Fine-grained PAT，Contents: Read and write，仓库 `Soulless-r/Soulless-r.github.io`）这两条链路才真正可用。
+
