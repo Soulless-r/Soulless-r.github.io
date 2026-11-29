@@ -3,7 +3,7 @@ export const site = {
   // 部署在域名根目录时保持 "/"；若部署到子路径（如 GitHub Pages 的 /repo/），改成 "/repo/"。
   base: "/",
   name: "幺然",
-  title: "幺然 — 漏洞、航拍与笔记",
+  title: "幺然的个人博客",
   description: "幺然（王一然）的个人站点：网络安全笔记、无人机航拍、AI 创作与高中学习记录。深色、克制、有质感。",
   author: "王一然",
   email: "1613584323@qq.com",

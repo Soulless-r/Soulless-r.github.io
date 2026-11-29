@@ -21,7 +21,7 @@ const IMG_EXT = /\.(jpe?g|png|webp|avif)$/i;
 
 const read = (p) => fs.readFileSync(p, "utf8");
 // 首页手写签名：内联进 HTML 才能播放笔画动画（SVG 作为 <img> 加载时是静态图）
-const SIGNATURE = read(path.join(ROOT, "assets", "img", "signature.svg")).trim();
+
 const write = (p, s) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, s, "utf8");
@@ -316,7 +316,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/signature.js", "assets/js/signature-path.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -377,7 +377,7 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="backdrop" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
-    nav + "\n" + opts.body.replace(/\{\{SIGNATURE\}\}/g, SIGNATURE) + "\n" + footer + "\n" +
+    nav + "\n" + opts.body + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
@@ -406,6 +406,9 @@ write(
     desc: site.description,
     canonical: site.url + "/",
     preload: '<link rel="preload" as="image" href="' + site.base + 'assets/img/logo-hero.svg">',
+    scripts:
+      '<script src="' + site.base + 'assets/js/signature-path.js?v=' + ASSET_VER + '" defer></script>\n' +
+      '<script src="' + site.base + 'assets/js/signature.js?v=' + ASSET_VER + '" defer></script>\n',
     body: sub(pageSrc("index.html"), Object.assign({}, common, { FEATURED: featuredHtml })),
   })
 );
@@ -512,7 +515,7 @@ const galleryItems = gallery
   )
   .join("\n");
 
-const galleryFilters =
+const galleryFilters = gallery.length === 0 ? "" :
   '<button class="filter" type="button" data-cat="*" aria-pressed="true">全部 <span class="mono">' +
   gallery.length + "</span></button>\n" +
   galleryCats
@@ -530,7 +533,7 @@ write(
     desc: "幺然的航拍与日常记录，共 " + gallery.length + " 张。" + (galleryCats.length ? "分类：" + galleryCats.join("、") + "。" : ""),
     canonical: site.url + "/gallery.html",
     scripts: '<script src="' + site.base + 'assets/js/gallery.js?v=' + ASSET_VER + '" defer></script>\n',
-    body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">还没有照片，先把图片放进 content/gallery/。</p>' })),
+    body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">照片还在挑，过两天放上来。</p>' })),
   })
 );
 

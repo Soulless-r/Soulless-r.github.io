@@ -397,6 +397,7 @@ em{ font-style:italic; color:var(--ink-2); }
   text-wrap:balance;
 }
 .hello .sign{
+  position:relative;
   display:inline-block;
   vertical-align:-.06em;
   margin:0 .02em 0 -.04em;
@@ -404,13 +405,25 @@ em{ font-style:italic; color:var(--ink-2); }
   filter:drop-shadow(0 0 14px rgba(255,255,255,.16));
   animation:signBloom 1.2s var(--ease) 1.95s both;
 }
-/* 笔画按笔顺逐笔写出：动画在 assets/img/signature.svg 内部（mask + stroke-dashoffset） */
-.hello .sign svg{
+/* 书写动效：assets/js/signature.js 在 canvas 上沿一支笔的路径把行楷一点点显出来；
+   静态图同时存在，脚本没跑或用户关了动效时就直接显示它。 */
+.hello .sign img,
+.hello .sign canvas{
   display:block;
   height:.94em;
   width:auto;
-  overflow:visible;
 }
+.hello .sign .sig-canvas{
+  position:absolute;
+  inset:0;
+  display:none;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+/* 静态图只隐藏不脱离文档流，否则外层 inline-block 会塌成 0 宽，画布跟着没尺寸 */
+.hello .sign.sig-anim .sig-fallback{ visibility:hidden; }
+.hello .sign.sig-anim .sig-canvas{ display:block; }
 @keyframes signBloom{
   0%{ filter:drop-shadow(0 0 0 rgba(255,255,255,0)); }
   55%{ filter:drop-shadow(0 0 26px rgba(255,255,255,.42)); }

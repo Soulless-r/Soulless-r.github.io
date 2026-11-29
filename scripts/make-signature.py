@@ -1,5 +1,5 @@
 
-import base64, io, math, os
+import json, math, os
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -9,7 +9,8 @@ FONT = r"C:\Windows\Fonts\STXINGKA.TTF"
 SCALE = 3.0
 TEXT = "幺然"
 GAP = 0.60          # 两字重叠系数：行楷 advance 是等宽的，整串渲染会把两字拉得太开
-OUT = os.path.join(ROOT, "assets", "img", "signature.svg")
+OUT = os.path.join(ROOT, "assets", "img", "signature.png")
+PATH_JS = os.path.join(ROOT, "assets", "js", "signature-path.js")
 SRC = os.path.join(ROOT, "content", "brand", "src", "signature.png")
 
 def render():
@@ -104,112 +105,91 @@ raw = trace(skel)
 strokes = [simplify(p) for p in raw]
 
 xs_all = [s[0][1] for s in strokes]
-xmid = W / 2
-# 把碎笔段串成一支笔走出来的顺序：从最靠左上的一段起笔，之后总是接最近的下一段，
-# 距离足够近就连成同一笔（中间留一点抬笔的空，不画连接线）。
+
+# 一支笔走完全程：就近接笔，两字连成一条不断开的运笔线
+# 笔顺按「自上而下、自左而右」排，比纯粹就近接笔更像人在写字：
+# 就近接笔会让右下角的笔画先冒出来，看着像碎屑。
 def chain(strokeList):
-    pool = [list(s) for s in strokeList]
-    if not pool:
+    if not strokeList:
         return []
-    pool.sort(key=lambda s: (s[0][0], s[0][1]))
-    first = pool.pop(0)
-    chains = [[tuple(pt) for pt in first]]
+    pool = sorted([list(s) for s in strokeList],
+                  key=lambda s: (min(pt[0] for pt in s) // 26, min(pt[1] for pt in s)))
+    chains = [[tuple(pt) for pt in pool[0]]]
     cur = chains[0][-1]
-    while pool:
-        best = None
-        for i, s in enumerate(pool):
-            for rev in (False, True):
-                seq = s[::-1] if rev else s
-                d = math.hypot(seq[0][0] - cur[0], seq[0][1] - cur[1])
-                if best is None or d < best[0]:
-                    best = (d, i, rev, seq)
-        d, i, rev, seq = best
-        pool.pop(i)
-        chains.append([tuple(pt) for pt in seq])
-        cur = chains[-1][-1]
+    for s in pool[1:]:
+        fwd = [tuple(pt) for pt in s]
+        rev = fwd[::-1]
+        df = math.hypot(fwd[0][0] - cur[0], fwd[0][1] - cur[1])
+        dr = math.hypot(rev[0][0] - cur[0], rev[0][1] - cur[1])
+        pick = rev if dr < df else fwd
+        chains.append(list(pick))
+        cur = pick[-1]
     return chains
 
-left = [s for s in strokes if np.mean([p[1] for p in s]) < xmid]
-right = [s for s in strokes if np.mean([p[1] for p in s]) >= xmid]
-chains = chain(left) + chain(right)
-strokes = [list(c) for c in chains]
-print("笔段", len(left) + len(right), "-> 画笔", len(chains), "(左", len(chain(left)), "/ 右", len(chain(right)), ")")
-
-# 墨迹粗细
 ink_u8 = (ink > 0).astype(np.uint8)
 dist = cv2.distanceTransform(ink_u8, cv2.DIST_L2, 5)
 thick = float(np.percentile(dist[ink_u8 > 0], 88)) * 2.0
-maskw = max(5.0, thick * 1.0)
-draww = max(4.0, thick * 0.82)
+r0 = thick * 0.64          # 笔刷半径，直径略大于墨迹，保证笔画不裂
+r_lift = r0 * 0.40         # 抬笔过渡更细，看起来像笔尖擦过
 
-canvas = np.zeros((H, W), np.uint8)
-pts = [[np.array([[x, y] for y, x in s], dtype=np.int32)] for s in strokes]
-for pl in pts:
-    cv2.polylines(canvas, pl, False, 255, int(round(maskw)), cv2.LINE_AA)
-covered = float((canvas > 0)[ink_u8 > 0].mean()) * 100
+xmid = W / 2
+left = [s for s in strokes if np.mean([p[1] for p in s]) < xmid]
+right = [s for s in strokes if np.mean([p[1] for p in s]) >= xmid]
+chains = chain(left) + chain(right)
 
-# 逐笔揭开的速度是否均匀：按笔画顺序取前缀，看墨迹被覆盖的比例
-def prefix_cover(k):
-    c = np.zeros((H, W), np.uint8)
-    for pl in pts[:k]:
-        cv2.polylines(c, pl, False, 255, int(round(maskw)), cv2.LINE_AA)
-    return float((c > 0)[ink_u8 > 0].mean()) * 100
-prog = [round(prefix_cover(max(1, int(len(pts) * f))), 1) for f in (0.25, 0.5, 0.75)]
+# 每个采样点用局部墨宽决定笔刷大小：细画的地方笔尖细，就不会把旁边那笔提前带出来
+def local_r(x, y):
+    xi = int(round(x)); yi = int(round(y))
+    xi = min(max(xi, 0), W - 1); yi = min(max(yi, 0), H - 1)
+    patch = dist[max(0, yi - 1):yi + 2, max(0, xi - 1):xi + 2]
+    half = float(patch.max()) if patch.size else 0.0
+    return max(6.0, half * 1.32 + 1.6)
 
-lengths = [sum(math.hypot(s[i + 1][0] - s[i][0], s[i + 1][1] - s[i][1]) for i in range(len(s) - 1)) for s in strokes]
-total_len = sum(lengths)
-speed = 1.0
-durs = [max(0.045, l / total_len * 1.55) for l in lengths]
-t = 0.0
-delays = []
-for d in durs:
-    delays.append(t); t += d * 0.94
-end_t = t + 0.06
+def resample(a, b, step=3.0):
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = max(1, int(d / step))
+    return [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
 
-def path_d(s):
-    d = "M %d %d" % (s[0][1], s[0][0])
-    for i in range(1, len(s)):
-        d += " L %d %d" % (s[i][1], s[i][0])
-    return d
+pts = []
+prev_end = None
+stroke_no = 0
+for ch in chains:
+    seq = [(q[1], q[0]) for q in ch]
+    if prev_end is not None:
+        for q in resample(prev_end, seq[0], 3.0):
+            pts.append([round(q[0], 1), round(q[1], 1), round(r_lift, 2), stroke_no])
+    seg = [0.0]
+    for i in range(1, len(seq)):
+        seg.append(seg[-1] + math.hypot(seq[i][0] - seq[i - 1][0], seq[i][1] - seq[i - 1][1]))
+    L = seg[-1] or 1.0
+    for i in range(1, len(seq)):
+        for q in resample(seq[i - 1], seq[i], 3.0):
+            s = seg[i - 1] + math.hypot(q[0] - seq[i - 1][0], q[1] - seq[i - 1][1])
+            rloc = local_r(q[0], q[1])
+            pts.append([round(q[0], 1), round(q[1], 1), round(rloc, 2), stroke_no])
+    pts.append([round(seq[-1][0], 1), round(seq[-1][1], 1), round(local_r(seq[-1][0], seq[-1][1]), 2), stroke_no])
+    prev_end = seq[-1]
+    stroke_no += 1
 
-# 白字 + 透明底（灰度图在 SVG 里是不透明的，会带出一块黑底）
+cov = np.zeros((H, W), np.uint8)
+for x, y, r, _s in pts:
+    cv2.circle(cov, (int(round(x)), int(round(y))), int(round(r * 1.12)), 255, -1)
+covered = float((cov > 0)[ink_u8 > 0].mean()) * 100
+
+# 白字 + 透明底，浏览器里当画布贴图
 rgba = np.zeros((H, W, 4), dtype=np.uint8)
 rgba[..., 0:3] = 255
 rgba[..., 3] = ink
 glyph = Image.fromarray(rgba, "RGBA")
-
-buf = io.BytesIO()
-glyph.save(buf, format="PNG", optimize=True)
-b64 = base64.b64encode(buf.getvalue()).decode()
 glyph.save(SRC)
+glyph.save(OUT)
 
-parts = []
-for i, s in enumerate(strokes):
-    parts.append('    <path class="sig-ink" pathLength="1" d="%s" style="--d:%.3fs;--t:%.3fs"/>' % (path_d(s), durs[i], delays[i]))
+data = {"w": W, "h": H, "dur": 2.05, "pts": pts}
+with open(PATH_JS, "w", encoding="utf-8") as f:
+    f.write("window.SIG_PATH=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n")
 
-svg = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="幺然">
-  <style>
-    .sig-ink{stroke-dasharray:1;stroke-dashoffset:1;animation:sigDraw var(--d,0.2s) linear var(--t,0s) forwards}
-    @keyframes sigDraw{to{stroke-dashoffset:0}}
-    .sig-solid{opacity:0;animation:sigSolidIn .3s linear %.3fs forwards}
-    @keyframes sigSolidIn{to{opacity:1}}
-    @media (prefers-reduced-motion: reduce){
-      .sig-ink{animation:none;stroke-dashoffset:0}
-      .sig-solid{opacity:1;animation:none}
-    }
-  </style>
-  <g fill="none" stroke="#fff" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round">
-%s
-  </g>
-  <image class="sig-solid" x="0" y="0" width="%d" height="%d" href="data:image/png;base64,__B64__"/>
-</svg>
-""" % (W, H, W, H, end_t, draww, "\n".join(parts), W, H)
-svg = svg.replace("__B64__", b64)
-
-with open(OUT, "w", encoding="utf-8") as f:
-    f.write(svg)
-
-print("size", W, "x", H, "| strokes", len(strokes), "(左", len(left), "/ 右", len(right), ")")
-print("mask width %.1f px | ink thickness %.1f | coverage %.1f%% | 25/50/75%% -> %s" % (maskw, thick, covered, prog))
-print("total %.2fs, end %.2fs | svg %.1f KB" % (total_len, end_t, len(svg.encode()) / 1024))
-print("stroke lens:", [round(l, 1) for l in lengths])
+print("size %dx%d | 笔段 %d -> 画笔 %d | 采样点 %d | 刷半径 %.1f | 覆盖率 %.1f%%" % (
+    W, H, len(strokes), len(chains), len(pts), r0, covered))
+print("路径长度约 %.0f px | js %.1f KB" % (
+    sum(math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) for i in range(1, len(pts))),
+    os.path.getsize(PATH_JS) / 1024))
