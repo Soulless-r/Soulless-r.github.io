@@ -596,6 +596,12 @@ posts.forEach((post, idx) => {
   );
 });
 
+// 删掉文章源文件后，对应当页也一并清掉，避免留下孤立 HTML
+const liveSlugs = new Set(posts.map((p) => p.slug + ".html"));
+for (const f of fs.readdirSync(POSTS_OUT)) {
+  if (f.endsWith(".html") && !liveSlugs.has(f)) fs.rmSync(path.join(POSTS_OUT, f), { force: true });
+}
+
 /* ---------- RSS ---------- */
 const rssItems = posts
   .map(
