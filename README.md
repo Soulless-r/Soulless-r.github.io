@@ -328,7 +328,7 @@ $env:TMP="$PWD\.wrangler\tmp"; $env:TEMP=$env:TMP
 
 MCP 的 `mcp__cloudflare-api__execute` 打 `PUT /accounts/{id}/workers/scripts/yaoran-api`（multipart：metadata JSON + worker.mjs，Blob 类型 `application/javascript+module`），metadata 在 `dist-worker/metadata.json` 里，D1 绑定 `f307a008-184b-4938-a81b-f1275387d4f7`。
 
-密钥用 `PUT …/workers/scripts/yaoran-api/secrets`：`ADMIN_PASSWORD`、`ADMIN_SECRET`；普通变量 `GITHUB_REPO`、`GITHUB_BRANCH`、`COOKIE_SAMESITE=None`（跨域 Cookie 必须 `None; Secure`，本地 wrangler 用 `Lax`）。当前线上后台口令是 `wyr-2fK9-studio-2026`，**建议尽快换掉**：改 secret 之后重新部署即可，前端不用动。
+密钥用 `PUT …/workers/scripts/yaoran-api/secrets`：`ADMIN_PASSWORD`、`ADMIN_SECRET`；普通变量 `GITHUB_REPO`、`GITHUB_BRANCH`、`COOKIE_SAMESITE=None`（跨域 Cookie 必须 `None; Secure`，本地 wrangler 用 `Lax`）。**口令只存在 Cloudflare secret 里，不要写进仓库**：改 secret 后立即生效，前端不用动。
 
 ### 3. 一个必须知道的事实：workers.dev 在部分网络不可用
 
