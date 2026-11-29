@@ -368,3 +368,22 @@ POST /zones/c57554cde019b714df9f319eb8fcc5a0/purge_cache
 ```
 
 （`mcp__cloudflare-api__execute` 里写 `async () => { await fetch(…, {method:"POST", headers:{...}}); }`，返回 `success:true` 即可。）
+
+## 十四、提交即上线（GitHub Actions 自动构建）
+
+问题：后台「写文章」和「上传照片」只把源文件（`content/posts/*.md`、`content/gallery/**`）提交进仓库，而页面是 `node scripts/build.mjs` 生成的静态 HTML。仓库里没有服务端构建，所以新文章不会自己出现在页面上。
+
+解决：`.github/workflows/build.yml`。规则：
+
+| 触发 | 动作 |
+|---|---|
+| 推送到 `main` 且改动涉及 `content/**`、`src/**`、`assets/css/**`、`assets/js/**`、`scripts/build.mjs`、`scripts/wrap-assets.mjs`、`site.config.mjs` | 跑 `node scripts/build.mjs`，有变化就提交一条 `build: 自动生成页面 [skip ci]` |
+| 手动 | Actions 页面点 Run workflow |
+
+- 提交信息里的 `[skip ci]` + Actions 用 `GITHUB_TOKEN` 推送（不会再触发新 workflow），所以不会循环。
+- 实测：后台发一篇文章 → 30 秒后 `/posts/<slug>.html` 已经能打开（不需要本地跑任何命令）。
+- `build.mjs` 末尾会清掉 `posts/` 里没有对应 `.md` 的孤立 HTML，删文章不会留死链。
+- 本地仍然可以随时 `node scripts/build.mjs && node scripts/deploy-github.mjs` 强制重推（改了 CSS/模板想立刻看到效果时用）。
+
+---
+

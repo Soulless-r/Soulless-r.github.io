@@ -577,6 +577,7 @@ posts.forEach((post, idx) => {
     READ: String(post.minutes),
     TAGS: post.tags.map((t) => '<span class="chip">' + esc(t) + "</span>").join(" "),
     TOC: toc,
+    TOC_CLASS: post.headings.length ? "" : " toc--off",
     CONTENT: post.html,
     PREV: navLink(prev, "上一篇", "prev"),
     NEXT: navLink(next, "下一篇", "next"),

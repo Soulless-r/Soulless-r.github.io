@@ -858,6 +858,7 @@ em{ font-style:italic; color:var(--ink-2); }
 .toc a:hover{ color:var(--ink); background:rgba(255,255,255,.04); }
 .toc a.is-visible{ color:#fff; border-left-color:var(--accent); background:rgba(255,255,255,.05); }
 .toc .lvl-3 a{ padding-left:22px; font-size:.78rem; }
+.toc--off{ display:none; }
 
 .post-nav{
   display:grid;
