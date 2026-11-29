@@ -206,7 +206,7 @@
   }
 
   // 与 site.config.mjs 的 apiBase 保持一致；本地 pages dev 走同源。
-  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://yaoran-api.yaoran.workers.dev";
+  var API_BASE = ""; // 同源：平台上线后 /api/* 由 Cloudflare Worker 接管，本地 wrangler 也是同源
 
   // 跨域后端可能挂着不响应；8 秒就认输，别让按钮一直转。
   var TIMEOUT_MS = 8000;

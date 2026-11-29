@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://yaoran.example/sitemap.xml
+Sitemap: https://wyr.de5.net/sitemap.xml

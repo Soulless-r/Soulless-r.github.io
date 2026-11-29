@@ -65,6 +65,8 @@ const HEAD = [
   "// 允许跨域的前端来源：GitHub Pages、is-a.dev 正式域名、workers.dev 预览、本地开发。",
   "const ALLOWED = [",
   "  /^https:\\/\\/soulless-r\\.github\\.io$/,", 
+  "  /^https:\\/\\/wyr\\.de5\\.net$/,",
+  "  /^https:\\/\\/www\\.wyr\\.de5\\.net$/,",
   "  /^https:\\/\\/wyr\\.is-a\\.dev$/,", 
   "  /^https:\\/\\/[a-z0-9-]+\\.yaoran\\.workers\\.dev$/,", 
   "  /^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/,", 
