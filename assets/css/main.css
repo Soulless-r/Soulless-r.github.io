@@ -402,27 +402,25 @@ em{ font-style:italic; color:var(--ink-2); }
   margin:0 .03em 0 -.02em;
   color:var(--ink);
 }
-/* 线条签名：svg 由 scripts/make-signature.py 生成、build.mjs 内联进来。
-   每笔是一条 pathLength="1" 的中线，靠 stroke-dashoffset 从头描到尾（AE 的 Trim Paths）。 */
-.hello .sign .sig-svg{
+/* 手写签名：华文行楷位图（scripts/make-signature.py 出图）。
+   先从左到右「写」出来，写完再亮一下光晕，然后停在微光上。 */
+.hello .sign .sig-img{
   display:block;
   height:.94em;
   width:auto;
-  overflow:visible;
-  filter:drop-shadow(0 0 10px rgba(238,244,255,.22));
-}
-.hello .sign .sig-line{
-  stroke-dasharray:1;
-  stroke-dashoffset:1;
-  animation:sigWrite var(--d,.4s) cubic-bezier(.42,.02,.32,1) var(--t,0s) forwards;
+  /* backwards 让 clip 在延迟期间就生效，结束后回到 none —— 否则 insets 会把光晕切成一个方块 */
+  animation:
+    sigWrite 1.05s cubic-bezier(.35,.02,.18,1) .42s backwards,
+    sigGlow 1.7s var(--ease) 1.45s both;
 }
 @keyframes sigWrite{
-  from{ stroke-dashoffset:1; }
-  to{ stroke-dashoffset:0; }
+  from{ clip-path:inset(0 100% 0 0); }
+  to{ clip-path:inset(0 0 0 0); }
 }
-/* 小屏上字号只到 40px 上下，细线会把字孔糊掉，这里把线加粗到差不多实心的程度 */
-@media (max-width: 640px){
-  .hello .sign .sig-svg g{ stroke-width:26px; }
+@keyframes sigGlow{
+  0%{ filter:drop-shadow(0 0 0 rgba(238,244,255,0)); }
+  34%{ filter:drop-shadow(0 0 30px rgba(230,240,255,.78)) drop-shadow(0 0 66px rgba(150,185,255,.44)); }
+  100%{ filter:drop-shadow(0 0 15px rgba(238,244,255,.30)) drop-shadow(0 0 38px rgba(160,190,255,.14)); }
 }
 .hello-sub{
   margin:0;
@@ -445,7 +443,7 @@ em{ font-style:italic; color:var(--ink-2); }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .hello .sign .sig-line{ animation:none; stroke-dashoffset:0; }
+  .hello .sign .sig-img{ animation:none; clip-path:none; filter:drop-shadow(0 0 12px rgba(238,244,255,.22)); }
 }
 
 /* 浮标胶囊已移除：状态信息交给页面里的普通文字 */

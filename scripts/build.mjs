@@ -312,12 +312,11 @@ const liveSvgs = new Set(gallery.map(function (g) { return path.join(GALLERY_OUT
 const NAV = read(path.join(SRC, "partials/nav.html"));
 const FOOTER = read(path.join(SRC, "partials/footer.html"));
 const HEAD = read(path.join(SRC, "partials/head.html"));
-const SIGNATURE_SVG = read(path.join(ROOT, "assets/img/signature-line.svg")).trim();
 
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/img/signature-line.svg"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -407,7 +406,7 @@ write(
     desc: site.description,
     canonical: site.url + "/",
     preload: '<link rel="preload" as="image" href="' + site.base + 'assets/img/logo-hero.svg">',
-    body: sub(pageSrc("index.html"), Object.assign({}, common, { FEATURED: featuredHtml, SIGNATURE: SIGNATURE_SVG })),
+    body: sub(pageSrc("index.html"), Object.assign({}, common, { FEATURED: featuredHtml })),
   })
 );
 

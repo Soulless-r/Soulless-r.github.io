@@ -190,23 +190,23 @@ node scripts/verify-ui.mjs
 只动 transform 与 opacity 与 stroke-dashoffset，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
 滚动揭示用 IntersectionObserver（rootMargin `0px 0px -12% 0px`、threshold .08）。
 
-### 首页签名（AE 那种线条描字）
+### 首页签名（行楷手写 + 写字 + 光晕）
 
-1. `scripts/make-signature.py` 用方正舒体（`C:\Windows\Fonts\FZSTK.TTF`）渲染「幺然」——
-   这个字体笔画细、连笔多，轮廓干净，适合做线稿；输出 `assets/img/signature-line.svg`：
-   每个字形轮廓一个 `path.sig-line`（`pathLength="1"`、无填色、圆头圆角），
-   按「先幺后然、字内先大轮廓后小口」排好描线顺序，逐笔写入 `--d`（时长）与 `--t`（延迟）。
-2. `scripts/build.mjs` 把这个 SVG 读进来，替换 `src/pages/index.html` 里的 `{{SIGNATURE}}`——
-   **必须内联**，外链 `<img src="…svg">` 里的 CSS 动画一律不跑（Chromium 把 SVG 当静态图）。
-3. `.sig-line` 用 `stroke-dasharray:1; stroke-dashoffset:1` 起手，`animation:sigWrite` 把偏移推到 0，
-   一笔接一笔描完（总长约 2.3s）；描完停在线上，不再变化。小屏（≤640px）字号只到 40px 上下，
-   细线会糊掉字孔，所以媒体查询里把 `stroke-width` 加到 26 用户单位，看起来接近实心。
+1. `scripts/make-signature.py` 用华文行楷（`C:\Windows\Fonts\STXINGKA.TTF`）渲染「幺然」成白字透明底位图
+   `assets/img/signature.png`。逐字绘制、按 `advance*GAP`（0.60）重叠，整串 `draw.text` 会把两个字拉成等宽间距。
+2. `src/pages/index.html` 里就是一张 `<img class="sig-img">`，没有内联 SVG、没有构建期替换。
+3. `.sig-img` 挂两条动画：
+   - `sigWrite`（1.05s，延迟 .42s）：`clip-path` 从 `inset(0 100% 0 0)` 推到 `inset(0 0 0 0)`，从左往右「写」出来；
+     fill-mode 用 **backwards 而不是 both**——写成 `both` 时终态的 inset 会把 `drop-shadow` 光晕切成一个方块。
+   - `sigGlow`（1.7s，延迟 1.45s）：写完那一刻 `drop-shadow` 冲到 30px/66px 双层白光，再落到 15px/38px 的常驻微光。
+4. `prefers-reduced-motion` 下两条动画都关掉，直接给终态微光。
 
-**别再试这两条（都实测失败）**：外链 SVG 的 CSS 动画不跑；把笔顺放进 `<mask>` 里做
-`stroke-dashoffset` 动画时 computedStyle 会归零、`getAnimations()` 也在跑，但渲染层从不重绘。
+**别再试这两条（都实测失败）**：外链 `<img src="…svg">` 里的 CSS 动画一律不跑（Chromium 把 SVG 当静态图）；
+把笔顺放进 `<mask>` 里做 `stroke-dashoffset` 动画时 computedStyle 会归零、`getAnimations()` 也在跑，但渲染层从不重绘。
 
-改字或换字体就改 `make-signature.py` 顶部参数（`FONT` / `TEXT` / `GAP` / `TOTAL`）重跑，
-再 `node scripts/build.mjs`。
+换字或换字体就改 `make-signature.py` 顶部参数（`FONT` / `TEXT` / `GAP` / `BASE`）重跑，再 `node scripts/build.mjs`。
+字形压中线（单线条版）这条路走过：`stroke-dashoffset` 沿中线逐笔描，20 条线，字能认但偏印刷体，
+连笔和外延两种「更像手写」的改法都在放大后穿帮，最后回到行楷位图。
 
 ## 八、已知取舍
 
