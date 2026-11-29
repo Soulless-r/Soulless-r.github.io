@@ -190,25 +190,23 @@ node scripts/verify-ui.mjs
 只动 transform 与 opacity 与 stroke-dashoffset，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
 滚动揭示用 IntersectionObserver（rootMargin `0px 0px -12% 0px`、threshold .08）。
 
-### 首页手写签名（逐笔写出）
+### 首页签名（AE 那种线条描字）
 
-三件事必须一起成立，少一件就不动：
+1. `scripts/make-signature.py` 用方正舒体（`C:\Windows\Fonts\FZSTK.TTF`）渲染「幺然」——
+   这个字体笔画细、连笔多，轮廓干净，适合做线稿；输出 `assets/img/signature-line.svg`：
+   每个字形轮廓一个 `path.sig-line`（`pathLength="1"`、无填色、圆头圆角），
+   按「先幺后然、字内先大轮廓后小口」排好描线顺序，逐笔写入 `--d`（时长）与 `--t`（延迟）。
+2. `scripts/build.mjs` 把这个 SVG 读进来，替换 `src/pages/index.html` 里的 `{{SIGNATURE}}`——
+   **必须内联**，外链 `<img src="…svg">` 里的 CSS 动画一律不跑（Chromium 把 SVG 当静态图）。
+3. `.sig-line` 用 `stroke-dasharray:1; stroke-dashoffset:1` 起手，`animation:sigWrite` 把偏移推到 0，
+   一笔接一笔描完（总长约 2.3s）；描完停在线上，不再变化。小屏（≤640px）字号只到 40px 上下，
+   细线会糊掉字孔，所以媒体查询里把 `stroke-width` 加到 26 用户单位，看起来接近实心。
 
-1. `scripts/make-signature.py` 用华文行楷（`C:\Windows\Fonts\STXINGKA.TTF`）渲染「幺然」，
-   逐字绘制并按 advance 的 0.6 倍重叠（等宽 advance 会把两个字拉开），输出
-   `assets/img/signature.png`（316×204 白字透明底）与 `content/brand/src/signature.png`；
-   同时把笔迹细化成单像素骨架、追踪折线、按「上→下、左→右」排成笔顺，采样成
-   `assets/js/signature-path.js`：`window.SIG_PATH = {w,h,dur,pts:[[x,y,r,stroke],...]}`。
-2. `assets/js/signature.js` 拿到路径后，为每一笔预渲染一张 patch（字形 ∩ 笔迹圆管），
-   按笔序逐笔落到可见 canvas 上，笔尖跟一小团柔光；1.5s 写完，再用 0.3s 交叉淡入整幅位图，
-   把控制权交还给 `<img class="sig-fallback">`。`?sigp=0.4` 可以把动画定格在 40% 处方便截图。
-3. `prefers-reduced-motion` 或没有 canvas 时脚本直接 return，页面只显示静态位图。
+**别再试这两条（都实测失败）**：外链 SVG 的 CSS 动画不跑；把笔顺放进 `<mask>` 里做
+`stroke-dashoffset` 动画时 computedStyle 会归零、`getAnimations()` 也在跑，但渲染层从不重绘。
 
-**不要再走这两条路（都已实测失败）**：`<img src="...svg">` 里的 CSS 动画一律不跑（Chromium 当静态图）；
-把笔顺放进 `<mask>` 里用 `stroke-dashoffset` 动画——computedStyle 会归零、getAnimations() 也在跑，
-但渲染层从不重绘，字形永远一上来就全亮。
-
-改字或换字体就改 `make-signature.py` 顶部参数重跑，再 `node scripts/build.mjs`。
+改字或换字体就改 `make-signature.py` 顶部参数（`FONT` / `TEXT` / `GAP` / `TOTAL`）重跑，
+再 `node scripts/build.mjs`。
 
 ## 八、已知取舍
 

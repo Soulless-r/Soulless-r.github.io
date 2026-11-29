@@ -397,37 +397,32 @@ em{ font-style:italic; color:var(--ink-2); }
   text-wrap:balance;
 }
 .hello .sign{
-  position:relative;
   display:inline-block;
-  vertical-align:-.06em;
-  margin:0 .02em 0 -.04em;
-  padding:0 .01em;
-  filter:drop-shadow(0 0 14px rgba(255,255,255,.16));
-  animation:signBloom 1.2s var(--ease) 1.95s both;
+  vertical-align:-.045em;
+  margin:0 .03em 0 -.02em;
+  color:var(--ink);
 }
-/* 书写动效：assets/js/signature.js 在 canvas 上沿一支笔的路径把行楷一点点显出来；
-   静态图同时存在，脚本没跑或用户关了动效时就直接显示它。 */
-.hello .sign img,
-.hello .sign canvas{
+/* 线条签名：svg 由 scripts/make-signature.py 生成、build.mjs 内联进来。
+   每笔是一条 pathLength="1" 的中线，靠 stroke-dashoffset 从头描到尾（AE 的 Trim Paths）。 */
+.hello .sign .sig-svg{
   display:block;
   height:.94em;
   width:auto;
+  overflow:visible;
+  filter:drop-shadow(0 0 10px rgba(238,244,255,.22));
 }
-.hello .sign .sig-canvas{
-  position:absolute;
-  inset:0;
-  display:none;
-  width:100%;
-  height:100%;
-  pointer-events:none;
+.hello .sign .sig-line{
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  animation:sigWrite var(--d,.4s) cubic-bezier(.42,.02,.32,1) var(--t,0s) forwards;
 }
-/* 静态图只隐藏不脱离文档流，否则外层 inline-block 会塌成 0 宽，画布跟着没尺寸 */
-.hello .sign.sig-anim .sig-fallback{ visibility:hidden; }
-.hello .sign.sig-anim .sig-canvas{ display:block; }
-@keyframes signBloom{
-  0%{ filter:drop-shadow(0 0 0 rgba(255,255,255,0)); }
-  55%{ filter:drop-shadow(0 0 26px rgba(255,255,255,.42)); }
-  100%{ filter:drop-shadow(0 0 14px rgba(255,255,255,.16)); }
+@keyframes sigWrite{
+  from{ stroke-dashoffset:1; }
+  to{ stroke-dashoffset:0; }
+}
+/* 小屏上字号只到 40px 上下，细线会把字孔糊掉，这里把线加粗到差不多实心的程度 */
+@media (max-width: 640px){
+  .hello .sign .sig-svg g{ stroke-width:26px; }
 }
 .hello-sub{
   margin:0;
@@ -450,7 +445,7 @@ em{ font-style:italic; color:var(--ink-2); }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .hello .sign{ animation:none; }
+  .hello .sign .sig-line{ animation:none; stroke-dashoffset:0; }
 }
 
 /* 浮标胶囊已移除：状态信息交给页面里的普通文字 */
