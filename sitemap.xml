@@ -7,6 +7,7 @@
   <url><loc>https://wyr.de5.net/board.html</loc><priority>0.6</priority></url>
   <url><loc>https://wyr.de5.net/about.html</loc><priority>0.6</priority></url>
   <url><loc>/posts/post.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>/posts/ci-auto-check.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
   <url><loc>/posts/zero-dependency-blog.html</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>/posts/twelve-variables.html</loc><lastmod>2026-11-19</lastmod><priority>0.8</priority></url>
   <url><loc>/posts/why-i-write-blog.html</loc><lastmod>2026-11-12</lastmod><priority>0.8</priority></url>
