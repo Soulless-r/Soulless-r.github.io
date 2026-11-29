@@ -11,7 +11,7 @@ const REPO = process.env.GH_REPO || "Soulless-r/Soulless-r.github.io";
 const BRANCH = process.env.GH_BRANCH || "main";
 const CHECK_ONLY = process.argv.includes("--check");
 
-const SKIP_DIRS = new Set(["node_modules", ".git", ".wrangler", "shots", "content/brand", ".dsh", ".github"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".wrangler", "shots", "content/brand", ".dsh"]);
 const SKIP_FILES = new Set([".dev.vars", ".env", ".gh-token", "package-lock.json"]);
 const MAX_BYTES = 8 * 1024 * 1024;
 

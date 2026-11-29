@@ -27,6 +27,8 @@
   .row{ display:grid; gap:14px; }
   .row--2{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .row--3{ grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr); }
+  .field--sub{ display:none; }
+  .field--sub.is-on{ display:block; }
   .muted{ color:var(--ink-4); font-size:.78rem; }
   .msg{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); padding:10px 16px; border-radius:var(--r-sm);
         background:#0B0D12; border:1px solid var(--line); font-size:.86rem; z-index:50; }
@@ -148,7 +150,7 @@
           <div class="form-foot">
             <button class="btn btn--solid" id="publish" type="button">提交到 GitHub</button>
             <label class="muted"><input type="checkbox" id="p-overwrite"> 覆盖同名文件</label>
-            <p class="muted">提交后 Cloudflare Pages 会自动重建，约 30–60 秒上线。</p>
+            <p class="muted">提交后会自动重新构建，约 1 分钟上线。</p>
           </div>
         </div>
       </div>
@@ -166,16 +168,14 @@
               <label for="g-cat">放到哪个分类</label>
               <select id="g-cat"><option value="航拍">航拍</option></select>
             </div>
-          </div>
-          <div class="row row--2">
-            <div class="field">
-              <label for="g-newcat">或者新建分类</label>
-              <input id="g-newcat" maxlength="24" placeholder="填了就优先用它，比如：日常">
-            </div>
             <div class="field">
               <label for="g-cap">说明（可选）</label>
               <input id="g-cap" maxlength="80" placeholder="燕郊 · 傍晚天际线">
             </div>
+          </div>
+          <div class="field field--sub" id="g-newcat-wrap">
+            <label for="g-newcat">新分类的名字</label>
+            <input id="g-newcat" maxlength="24" placeholder="比如：日常">
           </div>
           <div class="form-foot">
             <button class="btn btn--solid" id="g-upload" type="button">上传到 GitHub</button>
@@ -364,6 +364,12 @@
     }).catch(function (e) { toast(e.message, "bad"); btn.disabled = false; });
   }
 
+  function syncNewCat() {
+    var isNew = $("#g-cat").value === "__new";
+    $("#g-newcat-wrap").classList.toggle("is-on", isNew);
+    if (!isNew) $("#g-newcat").value = "";
+  }
+
   function loadGallery() {
     api("/api/admin/gallery").then(function (d) {
       var sel = $("#g-cat");
@@ -375,7 +381,13 @@
         o.textContent = c.name + "（" + c.count + "）";
         sel.appendChild(o);
       });
-      if (keep && d.categories.some(function (c) { return c.name === keep; })) sel.value = keep;
+      var custom = document.createElement("option");
+      custom.value = "__new";
+      custom.textContent = "＋ 新建分类…";
+      sel.appendChild(custom);
+      if (keep === "__new") sel.value = "__new";
+      else if (keep && d.categories.some(function (c) { return c.name === keep; })) sel.value = keep;
+      syncNewCat();
       $("#g-total").textContent = "共 " + d.total + " 张 · 分类 " + d.categories.length + " 个";
       var list = $("#g-list");
       list.textContent = "";
@@ -410,7 +422,9 @@
     var f = $("#g-file").files && $("#g-file").files[0];
     if (!f) { toast("先选一张图", "bad"); return; }
     if (f.size > 8 * 1024 * 1024) { toast("图片超过 8MB，先压一下", "bad"); return; }
-    var cat = ($("#g-newcat").value.trim() || $("#g-cat").value || "其他");
+    var pick = $("#g-cat").value;
+    var cat = pick === "__new" ? $("#g-newcat").value.trim() : pick;
+    if (!cat) { toast("先给新分类起个名字", "bad"); $("#g-newcat").focus(); return; }
     var fd = new FormData();
     fd.append("file", f);
     fd.append("category", cat);
@@ -468,6 +482,10 @@
   $("#logout").addEventListener("click", logout);
   $("#publish").addEventListener("click", publish);
   $("#g-upload").addEventListener("click", upload);
+  $("#g-cat").addEventListener("change", function () {
+    syncNewCat();
+    if (this.value === "__new") $("#g-newcat").focus();
+  });
 
   $("#p-date").value = new Date().toISOString().slice(0, 10);
   $("#p-title").addEventListener("input", function () {
