@@ -20,6 +20,8 @@ const GALLERY_SRC = path.join(ROOT, "content", "gallery");
 const IMG_EXT = /\.(jpe?g|png|webp|avif)$/i;
 
 const read = (p) => fs.readFileSync(p, "utf8");
+// 首页手写签名：内联进 HTML 才能播放笔画动画（SVG 作为 <img> 加载时是静态图）
+const SIGNATURE = read(path.join(ROOT, "assets", "img", "signature.svg")).trim();
 const write = (p, s) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, s, "utf8");
@@ -375,7 +377,7 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="backdrop" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
-    nav + "\n" + opts.body + "\n" + footer + "\n" +
+    nav + "\n" + opts.body.replace(/\{\{SIGNATURE\}\}/g, SIGNATURE) + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +

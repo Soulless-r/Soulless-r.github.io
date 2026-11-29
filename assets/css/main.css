@@ -402,17 +402,14 @@ em{ font-style:italic; color:var(--ink-2); }
   margin:0 .02em 0 -.04em;
   padding:0 .01em;
   filter:drop-shadow(0 0 14px rgba(255,255,255,.16));
-  animation:signBloom 1.5s var(--ease) .5s both;
+  animation:signBloom 1.2s var(--ease) 1.95s both;
 }
-.hello .sign img{
+/* 笔画按笔顺逐笔写出：动画在 assets/img/signature.svg 内部（mask + stroke-dashoffset） */
+.hello .sign svg{
   display:block;
   height:.94em;
   width:auto;
-  animation:signWrite 1.05s cubic-bezier(.35,.02,.18,1) .42s both;
-}
-@keyframes signWrite{
-  from{ clip-path:inset(0 100% 0 0); }
-  to{ clip-path:inset(-14% -6% -14% -4%); }
+  overflow:visible;
 }
 @keyframes signBloom{
   0%{ filter:drop-shadow(0 0 0 rgba(255,255,255,0)); }
@@ -441,7 +438,6 @@ em{ font-style:italic; color:var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce){
   .hello .sign{ animation:none; }
-  .hello .sign img{ animation:none; clip-path:none; }
 }
 
 /* 浮标胶囊已移除：状态信息交给页面里的普通文字 */

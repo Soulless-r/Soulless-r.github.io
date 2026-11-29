@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("C:/Users/Administrator/.ai-manager/runtimes/node/24.22.1/node_modules/playwright");
-const BASE = "http://127.0.0.1:8788";
+const BASE = process.env.SITE_BASE || "http://127.0.0.1:8788";
 const PAGES = ["/", "/blog", "/projects", "/gallery", "/board", "/about", "/404.html", "/posts/twelve-variables"];
 const WIDTHS = [1440, 1024, 768, 375, 320];
 const browser = await chromium.launch();
