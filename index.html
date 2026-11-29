@@ -23,7 +23,7 @@
 <meta property="og:image" content="/assets/img/logo-hero.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="/assets/img/logo-hero.svg">
-<link rel="stylesheet" href="/assets/css/main.css?v=e30295e3">
+<link rel="stylesheet" href="/assets/css/main.css?v=4dcfa8a1">
 
 </head>
 <body>
@@ -31,6 +31,7 @@
 <div class="aurora" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
 <div class="cursor-glow" aria-hidden="true"></div>
 <header class="nav" id="nav">
   <a class="brand" href="/index.html" aria-label="幺然 · 首页">
@@ -43,7 +44,6 @@
   <nav class="nav-links" id="nav-links" aria-label="主导航">
     <a href="/index.html" data-nav="home" aria-current="page">首页</a>
     <a href="/blog.html" data-nav="blog">文章</a>
-    <a href="/projects.html" data-nav="projects">项目</a>
     <a href="/gallery.html" data-nav="gallery">相册</a>
     <a href="/board.html" data-nav="board">留言</a>
     <a href="/about.html" data-nav="about">关于</a>
@@ -52,27 +52,24 @@
 </header>
 
 <main id="main">
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <h1 data-reveal style="--d:70ms">代码里找漏洞，<br>天空里找构图<span class="h1-stop">。</span></h1>
-        <p class="lede" data-reveal style="--d:140ms">我是幺然（王一然），高二在读。<br>这里放漏洞笔记、航拍记录、学习整理，和一些还没做完的想法。</p>
-        <div class="hero-actions" data-reveal style="--d:210ms">
-          <a class="btn btn--primary" href="/blog.html">读文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-          <a class="btn btn--ghost" href="/about.html">关于我</a>
-        </div>
-        <div class="hero-meta" data-reveal style="--d:280ms">
-          <span>文章 <b>1</b></span>
-          <span>更新 <b>2026.11.29</b></span>
-          <span>订阅 <b><a href="/rss.xml">RSS</a></b></span>
-        </div>
+  <section class="hero hero--intro">
+    <div class="container hero-intro">
+      <img class="avatar" src="/assets/img/avatar.jpg" width="480" height="480" fetchpriority="high" decoding="async"
+           alt="幺然的头像" data-reveal>
+
+      <h1 class="hello" data-reveal style="--d:80ms">Hi！我是<span class="sign"><img src="/assets/img/signature.svg" width="496" height="242" alt="幺然"></span><span class="h1-stop">。</span></h1>
+
+      <p class="hello-sub" data-reveal style="--d:200ms">欢迎来到我的个人博客</p>
+
+      <div class="hero-actions" data-reveal style="--d:280ms">
+        <a class="btn btn--primary" href="/blog.html">读文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+        <a class="btn btn--ghost" href="/about.html">关于我</a>
       </div>
 
-      <div class="hero-visual" data-reveal style="--d:180ms">
-        <div class="visual-frame">
-          <img src="/assets/img/logo-hero.svg" width="960" height="960" fetchpriority="high" decoding="async"
-               alt="R 标志主视觉：深海军蓝毛玻璃几何分体字，砖红斜切楔形作为强调">
-        </div>
+      <div class="hero-meta" data-reveal style="--d:340ms">
+        <span>文章 <b>1</b></span>
+        <span>更新 <b>2026.11.29</b></span>
+        <span>订阅 <b><a href="/rss.xml">RSS</a></b></span>
       </div>
     </div>
   </section>
@@ -94,45 +91,6 @@
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="about-me">
-    <div class="container">
-      <div class="bento">
-        <article class="card card--about glass" data-reveal>
-          <span class="eyebrow">关于</span>
-          <h3 id="about-me">写下来的才算想清楚</h3>
-          <p>漏洞笔记、航拍记录、课本整理，都放在这里。没有框架，没有统计脚本，只有手写的 HTML、CSS 和一点点 JavaScript。</p>
-          <a class="back-link" href="/about.html">关于我 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-        </article>
-
-        <article class="card card--stack glass" data-reveal style="--d:90ms">
-          <span class="eyebrow">工具</span>
-          <h3>手上这些</h3>
-          <div class="chips">
-            <span class="chip">Python</span>
-            <span class="chip">Shell</span>
-            <span class="chip">Linux</span>
-            <span class="chip">Burp Suite</span>
-            <span class="chip">Nmap</span>
-            <span class="chip">Playwright</span>
-            <span class="chip">FFmpeg</span>
-            <span class="chip">Markdown</span>
-          </div>
-          <div class="card-stat"><b>1</b><span>篇文章</span></div>
-        </article>
-
-        <article class="card card--now glass" data-reveal style="--d:180ms">
-          <span class="eyebrow">现在</span>
-          <h3>此刻</h3>
-          <div class="now-list">
-            <li>白天上课，晚上写脚本</li>
-            <li>天气好的时候去飞一次</li>
-            <li>周末整理这一周的错题</li>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <section class="section section--tight">
     <div class="container">
       <div class="cta glass" data-reveal>
@@ -148,7 +106,6 @@
     </div>
   </section>
 </main>
-
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
@@ -189,6 +146,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/main.js?v=e30295e3" defer></script>
+<script src="/assets/js/main.js?v=4dcfa8a1" defer></script>
 </body>
 </html>

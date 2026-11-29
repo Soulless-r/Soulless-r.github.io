@@ -367,34 +367,82 @@ em{ font-style:italic; color:var(--ink-2); }
 .hero-meta a{ border-bottom:1px solid var(--line); }
 .hero-meta a:hover{ color:var(--ink); border-color:var(--accent); }
 
-/* 主视觉：Logo 第 1 版（深色毛玻璃） */
-.hero-visual{ position:relative; }
-.visual-frame{
-  position:relative;
+/* 首页开场：圆头像 + 手写签名（笔画写出来的光效只播一次） */
+.hero--intro{
+  padding-top:calc(var(--nav-h) + clamp(44px, 7vw, 96px));
+  padding-bottom:clamp(48px, 6vw, 88px);
+}
+.hero-intro{
+  display:grid;
+  justify-items:center;
+  text-align:center;
+  gap:clamp(16px, 2vw, 24px);
+}
+.avatar{
+  width:clamp(88px, 8vw, 108px);
+  height:auto;
   aspect-ratio:1;
-  border-radius:var(--r-xl);
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,.10);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,.08) inset,
-    inset 0 0 90px 24px rgba(5,7,15,.72),
-    0 32px 64px -44px rgba(0,0,0,.95);
-}
-.visual-frame img{
-  width:100%; height:100%;
   object-fit:cover;
-  filter:contrast(1.02) brightness(.96);
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 0 0 6px rgba(255,255,255,.025), 0 26px 60px -34px rgba(0,0,0,.9);
 }
-/* 只有一道自下而上的压暗，让徽标落进画面里，不做扫光 */
-.visual-frame::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(180deg, transparent 58%, rgba(7,8,11,.55) 100%);
+.hello{
+  margin:0;
+  max-width:none;
+  font-size:clamp(2.5rem, 7vw, 5rem);
+  line-height:1.1;
+  font-weight:500;
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
+.hello .sign{
+  display:inline-block;
+  vertical-align:-.06em;
+  margin:0 .02em 0 -.04em;
+  padding:0 .01em;
+  filter:drop-shadow(0 0 14px rgba(255,255,255,.16));
+  animation:signBloom 1.5s var(--ease) .5s both;
+}
+.hello .sign img{
+  display:block;
+  height:.94em;
+  width:auto;
+  animation:signWrite 1.05s cubic-bezier(.35,.02,.18,1) .42s both;
+}
+@keyframes signWrite{
+  from{ clip-path:inset(0 100% 0 0); }
+  to{ clip-path:inset(-14% -6% -14% -4%); }
+}
+@keyframes signBloom{
+  0%{ filter:drop-shadow(0 0 0 rgba(255,255,255,0)); }
+  55%{ filter:drop-shadow(0 0 26px rgba(255,255,255,.42)); }
+  100%{ filter:drop-shadow(0 0 14px rgba(255,255,255,.16)); }
+}
+.hello-sub{
+  margin:0;
+  font-size:clamp(.82rem, 1vw, .92rem);
+  letter-spacing:.24em;
+  color:var(--ink-3);
+}
+.hero-intro .hero-actions{ justify-content:center; }
+.hero-intro .hero-meta{ justify-content:center; }
+
+/* R 标退成背景：高斯模糊后的同一枚徽标，任何页面都不再出现大 R 卡片 */
+.backdrop{
+  position:fixed;
+  inset:-6%;
+  z-index:-1;
   pointer-events:none;
+  background:url("/assets/img/logo-hero.svg") no-repeat center 0% / min(620px, 96vw) auto;
+  filter:blur(42px) saturate(125%);
+  opacity:.42;
 }
 
-.visual-ring{ display:none; }
+@media (prefers-reduced-motion: reduce){
+  .hello .sign{ animation:none; }
+  .hello .sign img{ animation:none; clip-path:none; }
+}
 
 /* 浮标胶囊已移除：状态信息交给页面里的普通文字 */
 .badge{ display:none; }
@@ -591,21 +639,19 @@ em{ font-style:italic; color:var(--ink-2); }
 .portrait{
   position:sticky;
   top:110px;
-  border-radius:var(--r-xl);
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 1px 0 rgba(255,255,255,.14) inset, 0 34px 80px -42px #000;
-}
-.portrait-media{
   display:grid;
   place-items:center;
-  aspect-ratio:1;
-  background:linear-gradient(172deg, #0D1428 0%, #07090F 100%);
+  padding:0;
+  margin:0;
 }
-.portrait-media img{
-  width:56%;
+.portrait-avatar{
+  width:min(300px, 100%);
   height:auto;
-  filter:drop-shadow(0 26px 60px rgba(0,0,0,.65));
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 0 0 8px rgba(255,255,255,.025), 0 34px 80px -44px #000;
 }
 .portrait figcaption{
   position:absolute;

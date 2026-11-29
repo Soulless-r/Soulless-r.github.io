@@ -355,6 +355,8 @@ function page(opts) {
     ASSET_VER,
   });
   let nav = sub(NAV, { BASE: site.base, SITE_NAME: esc(site.name) });
+  // 没有项目时导航里不显示「项目」，免得点进去是一片空
+  if (projects.length === 0) nav = nav.replace(/\s*<a href="[^"]*projects\.html"[^>]*>项目<\/a>/, "");
   if (opts.key) nav = nav.replace('data-nav="' + opts.key + '"', 'data-nav="' + opts.key + '" aria-current="page"');
   const footer = sub(FOOTER, {
     BASE: site.base,
@@ -371,6 +373,7 @@ function page(opts) {
     '<div class="aurora" aria-hidden="true"></div>\n' +
     '<div class="grain" aria-hidden="true"></div>\n' +
     '<div class="vignette" aria-hidden="true"></div>\n' +
+    '<div class="backdrop" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
     nav + "\n" + opts.body + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
@@ -491,7 +494,7 @@ write(
     title: "项目 · " + site.name,
     desc: "幺然做过的脚本、工具与硬件折腾：" + projects.map((p) => p.title).join("、") + "。",
     canonical: site.url + "/projects.html",
-    body: sub(pageSrc("projects.html"), Object.assign({}, common, { PROJECTS: projectCards || '<p class="gallery-note">还没有项目，先在 content/projects/ 里放一个 .md。</p>' })),
+    body: sub(pageSrc("projects.html"), Object.assign({}, common, { PROJECTS: projectCards || '<p class="gallery-note">还没有放上来的项目。</p>' })),
   })
 );
 
