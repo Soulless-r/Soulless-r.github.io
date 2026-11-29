@@ -240,7 +240,7 @@ node scripts/verify-ui.mjs
 | `GITHUB_REPO` | `owner/repo` | 同上 |
 | `GITHUB_BRANCH` | 默认 `main` | 否 |
 
-## 十一、GitHub Pages 上线（当前路线）+ wyr.is-a.dev
+## 十一、GitHub Pages 上线 + 自定义域名 wyr.de5.net
 
 GitHub 免费托管、无需 Cloudflare 账号。代价：GitHub Pages 只有静态文件，**没有 Functions**，所以留言板与后台的「上传照片 / 审核留言 / 写文章」HTTP 接口在那个域名上不可用。留言板会自动降级成一句说明，不会报错。
 
@@ -263,29 +263,12 @@ node scripts/deploy-github.mjs                                           # 真�
 仓库 → Settings → Pages：
 - Source 选 **Deploy from a branch** → Branch 选 `main`、目录 `/(root)` → Save
   （仓库里推的就是构建好的成品；不用 Actions，也就不需要 workflow 权限。改完内容本地跑 `node scripts/build.mjs` 再推即可）
-- Custom domain 填 **wyr.is-a.dev**，等证书签发后勾 **Enforce HTTPS**
-- 先不用管 DNS 报错：域名还没注册，等第 3 步把 PR 合了它才会通
+- Custom domain 填 **wyr.de5.net**（仓库根的 `CNAME` 文件已经是这个值）
+- **Enforce HTTPS 不要勾**：证书由 Cloudflare 那侧签，GitHub 自己的 ACME 现在是 `bad_authz`（见第十三节），勾了会把人卡住
 
-### 3. 注册 wyr.is-a.dev
-站点能通过 `https://soulless-r.github.io` 访问之后再提（is-a.dev 要求站点已经在线）：
+> 顺序很重要：DNS 没通之前**不要**往仓库放 CNAME 文件，否则 `soulless-r.github.io` 会被 301 到一个还不存在的域名，站点直接打不开。本站踩过这个坑。
 
-```powershell
-node scripts/open-domain-pr.mjs --dry   # 先看要提交的 JSON
-node scripts/open-domain-pr.mjs         # fork → 建分支 → 提交 domains/wyr.json → 打印开 PR 的链接
-```
-
-打开它打印的链接，点 **Create pull request**（这一步必须人点：fine-grained token 没有你可能没有的 `is-a-dev/register` 仓库的 PR 写权限）。PR 里那几项勾选框要全勾上（TOS / 域名结构 / 站点可访问且完整 / 与软件开发相关 / 非商用）。
-
-合并后等 5-30 分钟 DNS 生效，然后一条命令把域名接上：
-
-```powershell
-node scripts/enable-domain.mjs --check   # 只看 DNS 通没通
-node scripts/enable-domain.mjs           # 写 CNAME + 设 Pages 自定义域名 + 强制 HTTPS
-```
-
-> 顺序很重要：DNS 没通之前**不要**往仓库放 CNAME 文件，否则 `soulless-r.github.io` 会被 301 到一个还不存在的域名，站点直接打不开（本站踩过这个坑，CNAME 已暂存为 `CNAME.pending`）。
-
-### 4. 加照片（不需要后端）
+### 3. 加照片（不需要后端）
 静态托管下也能往相册加图，走命令行：
 
 ```powershell
@@ -297,18 +280,19 @@ node scripts/add-photos.mjs D:\相片\c.jpg --cat 日常 --push   # 加完顺手
 
 分类就是子目录名，直接建目录也认。`captions.txt` 每行格式 `分类/文件名 | 说明`。
 
-### 5. 浏览器里的「上传到 GitHub」那颗按钮
-它调用的是 `/api/upload`，只有 Cloudflare Pages 版本才有。等以后愿意开一个免费 Cloudflare 账号，把同一个仓库连过去，后台的留言审核 + 上传照片就全活了。
+### 4. 浏览器里的「上传到 GitHub」那颗按钮
+它调用的是 `/api/upload`，现在由 `wyr.de5.net` 上的 Worker 路由接管（第十三节）。只要 Worker 里配了 `GITHUB_TOKEN` 就能用。
 
-## 十二、API 走独立 Worker（2026-11-29 起的实际架构）
+## 十二、后端：两个 Worker（当前架构）
 
-静态站留在 GitHub Pages，后端不再依赖 Pages Functions，而是单独打成一个 Worker：
+静态站留在 GitHub Pages，接口单独打成 Worker。最终形态是**同源**：`wyr.de5.net/api/*` 这条路径的请求在 Cloudflare 边缘就被 Worker 拦下，其它路径照常回源到 GitHub Pages。
 
 ```
-浏览器  https://soulless-r.github.io   ─┐
-                                       ├─ 跨域（CORS 白名单）→  https://yaoran-api.yaoran.workers.dev  →  D1
-前端    window.SITE_API_BASE           ─┘
+浏览器  https://wyr.de5.net/api/*      →  Worker yaoran-edge（CORS 层）→ service binding → Worker yaoran-api → D1
+浏览器  https://wyr.de5.net/其它       →  GitHub Pages（soulless-r.github.io）
 ```
+
+同源的好处：没有跨域，Cookie 不再需要 `SameSite=None`，前端也不用注入 `window.SITE_API_BASE`（`site.config.mjs` 里 `apiBase` 留空）。`workers\.dev` 那条老路在国内网络被 DNS 污染，只能当备用，见第 3 小节。
 
 ### 1. 打包与本地跑
 
@@ -322,25 +306,55 @@ $env:TMP="$PWD\.wrangler\tmp"; $env:TEMP=$env:TMP
 & ..\.cf-tools\wrangler\node_modules\.bin\wrangler.cmd dev -c wrangler.worker.toml --port 8787 --local
 ```
 
-本地那套 18 项接口检查（CORS 反射 / 投递 / 限流 / 登录 / 审核 / 拒绝外域 Origin）写在 `scripts/_verify-worker.mjs` 里，属于临时脚本，命名前缀 `_` 已被 gitignore。
+线上验收用 `node scripts/e2e-live.mjs`（真实浏览器打 https://wyr.de5.net：首页/文章/相册/留言投递/后台登录/审核通过/公开可见）与 `node scripts/clean-live.mjs`（删掉验收留言）。本地接口验收见第五节。
 
 ### 2. 部署
 
 MCP 的 `mcp__cloudflare-api__execute` 打 `PUT /accounts/{id}/workers/scripts/yaoran-api`（multipart：metadata JSON + worker.mjs，Blob 类型 `application/javascript+module`），metadata 在 `dist-worker/metadata.json` 里，D1 绑定 `f307a008-184b-4938-a81b-f1275387d4f7`。
 
-密钥用 `PUT …/workers/scripts/yaoran-api/secrets`：`ADMIN_PASSWORD`、`ADMIN_SECRET`；普通变量 `GITHUB_REPO`、`GITHUB_BRANCH`、`COOKIE_SAMESITE=None`（跨域 Cookie 必须 `None; Secure`，本地 wrangler 用 `Lax`）。**口令只存在 Cloudflare secret 里，不要写进仓库**：改 secret 后立即生效，前端不用动。
+`workers/edge.mjs` 是 CORS/顺手集散层，部署为 Worker `yaoran-edge`，靠 service binding `API → yaoran-api (production)` 转发。同源之后它其实可以不用了（浏览器不再跨域），保留是因为它还兜着 `soulless-r.github.io` 那种直连老地址。
+
+密钥用 `PUT …/workers/scripts/yaoran-api/secrets`：`ADMIN_PASSWORD`、`ADMIN_SECRET`；普通变量 `GITHUB_REPO`、`GITHUB_BRANCH`、`COOKIE_SAMESITE=None`（同源后可以改回 `Lax`）。**口令只存在 Cloudflare secret 里，不要写进仓库**：改 secret 后立即生效，前端不用动。
 
 ### 3. 一个必须知道的事实：workers.dev 在部分网络不可用
 
-在这台机器（国内网络，2026-11-29 实测）：`yaoran-api.yaoran.workers.dev` 与 `*.pages.dev` 的 DNS 被污染（解析到 174.37.154.236 / Facebook 的 IPv6 段，curl 直接 HTTP 000），而 `www.cloudflare.com`、`soulless-r.github.io`、`api.github.com` 都正常 200。也就是说：
+在这台机器（国内网络，2026-11-29 实测）：`yaoran-api.yaoran.workers.dev` 与 `*.pages.dev` 的 DNS 被污染（解析到 174.37.154.236 / Facebook 的 IPv6 段，curl 直接 HTTP 000），而 `www.cloudflare.com`、`soulless-r.github.io`、`api.github.com` 都正常 200。这就是后来改走自有域名 + 路径路由的直接原因：**被污染的只有免费子域，Cloudflare 边缘本身是通的**。
 
-- Worker 本身部署成功、D1 表建好了、接口逻辑本地 18 项全通过，但**在这套网络下从浏览器打不开它**；
-- 因此留言板现在会显示「留言板这会儿连不上后台，先给幺然写信吧。」，后台的登录/审核/上传也会连不上；
-- 换一个能正常解析 Cloudflare 的网络（手机流量/境外网络/公司网络）就好；也可以给 Worker 绑一个**自己的域名并托管在 Cloudflare**（Cloudflare 的边缘本身可达，被污染的只有免费子域）。
+顺带一条硬限制：`mcp__cloudflare-api__execute` 的沙箱只放行 `api.cloudflare.com`，拉 raw.githubusercontent.com / cdn.jsdelivr.net 都是 403。所以 Worker 没法「先推 GitHub 再让 Worker 自己拉代码」，只能把代码塞进 execute 的 code 字符串（`async () => { … }` 的函数表达式）。
 
-同一批实测里可达的免费后端：Netlify（`*.netlify.app` 200）、Firebase Hosting（301 → 可达）。若一定要换，`functions/` 的代码是标准 Fetch 风格，搬到 Netlify Functions 只需要把 `onRequest` 改成 `export default (req) => …` 的包装层。
+同一批实测里可达的免费后端：Netlify（`*.netlify.app` 200）、Firebase Hosting（301 → 可达），留作后路。
 
 ### 4. 相册上传仍缺一枚 token
 
 `/api/upload` 与后台发文章都用 `GITHUB_TOKEN` 往仓库写 Markdown/图片。没配就返回 503 并提示。配上之后（Fine-grained PAT，Contents: Read and write，仓库 `Soulless-r/Soulless-r.github.io`）这两条链路才真正可用。
 
+## 十三、域名 wyr.de5.net 与 TLS（2026-11-29 打通）
+
+域名来自**免费域名服务 DNSHE**（面板 my.dnshe.com，GitHub 登录），不是买的。它只是一个普通域名，能不能用取决于能否把 NS 交给 Cloudflare —— 这一步已经做完：
+
+1. DNSHE → 「添加 DNS 解析记录」→ 记录类型选 **NS 记录** → 记录名称 `@` → 记录内容填 DNS 服务器地址，两条分别是 `brit.ns.cloudflare.com`、`denver.ns.cloudflare.com`（CF 建 zone 时分配的）。
+2. Cloudflare 建 zone `wyr.de5.net`，zone_id `c57554cde019b714df9f319eb8fcc5a0`，账号 `36143b9e1d8196657ad3f81586e12abd`。
+3. 等 zone 从 `pending` 变 `active`（本次约几分钟）。
+
+### zone 里现在只有三条记录
+
+| 名称 | 类型 | 内容 | 代理 |
+|---|---|---|---|
+| `wyr.de5.net` | CNAME | `soulless-r.github.io` | 已代理 |
+| `www.wyr.de5.net` | CNAME | `wyr.de5.net` | 已代理 |
+| `_acme-challenge.wyr.de5.net` | TXT | 两条 ACME 校验值 | — |
+
+Worker 路由两条：`wyr.de5.net/api/*` 与 `www.wyr.de5.net/api/*` → `yaoran-edge`。其它路径不进 Worker，直接回源 GitHub Pages。
+
+### 几个必须记住的坑
+
+- **不要用子域做 API。** 给主机名绑 Worker 自定义域（`workers/domains`）或子域 route 之后，Cloudflare 只发 `AAAA 100::`、没有 A 记录，本机无 IPv6 就完全打不开；再叠加新子域的通用证书还没签发，TLS 直接失败。改成**路径级 route**（`wyr.de5.net/api/*`）以后，apex 的 A 记录照常解析，一次就通。
+- **通用 SSL 卡在 `pending_validation` 时**：CF 要求 `_acme-challenge.wyr.de5.net` 的 TXT，凭据会在 SSL/TLS → Edge Certificates 里显示；手工补上 TXT 后如果还不动，把 Universal SSL 关掉再打开强制重建订单，本次约 1 小时内变 `active`。
+- **SSL 模式用 Full，不要 Full (strict)**：源站是 GitHub Pages，它自己的证书对 `wyr.de5.net` 是 `bad_authz`（GitHub 的 ACME 授权坏了，重建订单也没修好），strict 会 526。
+- **Always Use HTTPS 打开**，否则 http 与 https 两套缓存并存，容易看到旧样式。
+- **GitHub Pages 那边不要勾 Enforce HTTPS**：证书由 Cloudflare 签，GitHub 的证书状态一直 `bad_authz`，勾了只会把自己的访问卡死。
+
+### 站点侧配置
+
+- `site.config.mjs`：`url: "https://wyr.de5.net"`，`apiBase: ""`（留空 = 同源 `/api`，本地 `wrangler dev` 也用同源）。
+- `admin/index.html`：`API_BASE = ""`，同样走同源。
