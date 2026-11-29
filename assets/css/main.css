@@ -286,6 +286,7 @@ em{ font-style:italic; color:var(--ink-2); }
 
 .nav-toggle{
   display:none;
+  position:relative;
   width:38px; height:38px;
   margin-left:auto;
   border:1px solid var(--line-soft);
@@ -295,16 +296,19 @@ em{ font-style:italic; color:var(--ink-2); }
   padding:0;
   place-items:center;
 }
+/* 两条线绝对定位在按钮中心上下各 3px；作为 grid 子项时它们会各占一行、间距被撑开，转不出 X */
 .nav-toggle span{
-  display:block;
+  position:absolute;
+  left:50%; top:50%;
   width:15px; height:1.5px;
   background:var(--ink);
   border-radius:2px;
+  transform:translate(-50%,-50%) translateY(-3px);
   transition:transform .4s var(--ease), opacity .3s;
 }
-.nav-toggle span + span{ margin-top:4px; }
-.nav.is-open .nav-toggle span:first-child{ transform:translateY(2.75px) rotate(45deg); }
-.nav.is-open .nav-toggle span:last-child{ transform:translateY(-2.75px) rotate(-45deg); }
+.nav-toggle span + span{ transform:translate(-50%,-50%) translateY(3px); }
+.nav.is-open .nav-toggle span:first-child{ transform:translate(-50%,-50%) rotate(45deg); }
+.nav.is-open .nav-toggle span:last-child{ transform:translate(-50%,-50%) rotate(-45deg); }
 
 /* 7 首页 ------------------------------------------------------------------ */
 .hero{
