@@ -88,6 +88,15 @@ function isText(buf) {
   return true;
 }
 
+function isIgnored(rel) {
+  const seg = rel.split("/");
+  if (seg.slice(0, -1).some((d) => SKIP_DIRS.has(d))) return true;
+  const name = seg[seg.length - 1];
+  if (SKIP_FILES.has(name)) return true;
+  if (rel.startsWith("scripts/") && /^_/.test(name)) return true;
+  return /\.(log|tmp)$/i.test(name);
+}
+
 const main = async () => {
   const repo = await api("GET", "/repos/" + REPO);
   const perms = repo.permissions || {};
@@ -129,6 +138,17 @@ const main = async () => {
     console.log("基线 commit " + ref.object.sha.slice(0, 8));
   } catch (e) {
     console.log("分支 " + BRANCH + " 还是空的，第一次提交。");
+  }
+
+  // 本地没有的远端文件一并删掉：仓库是站点的镜像，而不是只增不减
+  if (baseTree) {
+    const full = await api("GET", "/repos/" + REPO + "/git/trees/" + baseTree + "?recursive=1");
+    const localSet = new Set(files);
+    const gone = (full.tree || [])
+      .filter((x) => x.type === "blob" && !localSet.has(x.path) && !isIgnored(x.path))
+      .map((x) => x.path);
+    for (const p of gone) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
+    if (gone.length) console.log("删除远端多余文件 " + gone.length + " 个：" + gone.join(", "));
   }
 
   const newTree = await api("POST", "/repos/" + REPO + "/git/trees", baseTree ? { base_tree: baseTree, tree } : { tree });

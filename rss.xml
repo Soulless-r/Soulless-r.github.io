@@ -5,7 +5,7 @@
     <link>https://wyr.de5.net/</link>
     <description>幺然（王一然）的个人站点：网络安全笔记、无人机航拍、AI 创作与高中学习记录。深色、克制、有质感。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sun, 29 Nov 2026 13:35:19 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 13:34:46 GMT</lastBuildDate>
     <atom:link href="https://wyr.de5.net/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>欢迎来到我的个人博客</title>
@@ -14,33 +14,6 @@
       <pubDate>Sun, 29 Nov 2026 09:00:00 GMT</pubDate>
       <description>欢迎页</description>
       <category>帖子</category>
-    </item>
-    <item>
-      <title>零依赖静态博客：我为什么不用框架</title>
-      <link>/posts/zero-dependency-blog.html</link>
-      <guid>/posts/zero-dependency-blog.html</guid>
-      <pubDate>Tue, 24 Nov 2026 09:00:00 GMT</pubDate>
-      <description>一个 150 行的构建脚本，替掉了整个博客框架。它做的事很少，但每一件我都知道为什么。</description>
-      <category>工程</category>
-      <category>Node</category>
-    </item>
-    <item>
-      <title>把设计系统压缩成 12 个变量</title>
-      <link>/posts/twelve-variables.html</link>
-      <guid>/posts/twelve-variables.html</guid>
-      <pubDate>Thu, 19 Nov 2026 09:00:00 GMT</pubDate>
-      <description>大多数设计系统死于过度抽象。这次我反着来：先写 12 个变量，再看它们能不能撑起整个站点。</description>
-      <category>设计</category>
-      <category>CSS</category>
-    </item>
-    <item>
-      <title>重新开始写博客</title>
-      <link>/posts/why-i-write-blog.html</link>
-      <guid>/posts/why-i-write-blog.html</guid>
-      <pubDate>Thu, 12 Nov 2026 09:00:00 GMT</pubDate>
-      <description>我停更了两年。不是没东西写，而是没想清楚为什么要写——这篇解释我为什么回来，以及这个站点为什么长成这样。</description>
-      <category>写作</category>
-      <category>方法</category>
     </item>
   </channel>
 </rss>
