@@ -296,6 +296,16 @@ gallery.forEach(function (g) {
   wrapRaster(path.join(GALLERY_SRC, g.rel), path.join(GALLERY_OUT, g.rel.replace(IMG_EXT, ".svg")), { title: g.caption || g.name });
 });
 
+// 源图删掉后，清掉 assets/gallery 下没有来源的 SVG，避免旧图留在线上
+const liveSvgs = new Set(gallery.map(function (g) { return path.join(GALLERY_OUT, g.rel.replace(IMG_EXT, ".svg")); }));
+(function sweep(dir) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) { sweep(p); if (!fs.readdirSync(p).length) fs.rmdirSync(p); }
+    else if (ent.name.endsWith(".svg") && !liveSvgs.has(p)) fs.rmSync(p, { force: true });
+  }
+})(GALLERY_OUT);
+
 /* ---------- 片段 ---------- */
 const NAV = read(path.join(SRC, "partials/nav.html"));
 const FOOTER = read(path.join(SRC, "partials/footer.html"));

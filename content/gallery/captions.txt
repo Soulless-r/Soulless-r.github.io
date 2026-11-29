@@ -1,8 +1,8 @@
 # 每行一张图：文件名 | 说明文字
 # 换成自己的照片后，删掉 make-gallery.py 生成的占位图，按同样格式登记即可。
-01-dusk-skyline.jpg | 燕郊 · 傍晚天际线
+01-dusk-skyline.jpg | 傍晚天际线
 02-clouds.jpg | 云层之上 · 高度 120m
-03-river.jpg | 潮白河 · 低空掠过
+03-river.jpg | 河面 · 低空掠过
 04-night-city.jpg | 夜里的城市 · 长曝光
 05-field.jpg | 郊外 · 正午硬光
 06-horizon.jpg | 地平线 · 逆光

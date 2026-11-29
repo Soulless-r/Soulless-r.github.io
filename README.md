@@ -272,7 +272,7 @@ node scripts/deploy-github.mjs                                           # 真�
 静态托管下也能往相册加图，走命令行：
 
 ```powershell
-node scripts/add-photos.mjs D:\相片\a.jpg D:\相片\b.jpg --cat 航拍 --caption "燕郊 · 傍晚天际线"
+node scripts/add-photos.mjs D:\相片\a.jpg D:\相片\b.jpg --cat 航拍 --caption "傍晚天际线"
 node scripts/add-photos.mjs D:\相片\c.jpg --cat 日常 --push   # 加完顺手推上线
 ```
 

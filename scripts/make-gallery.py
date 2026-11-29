@@ -8,7 +8,7 @@ FONT_CJK = "C:/Windows/Fonts/msyhl.ttc"   # 微软雅黑 Light
 FONT_MONO = "C:/Windows/Fonts/consola.ttf"
 
 specs = [
-    ("01-dusk-skyline.jpg", 1400, 933, "01", "燕郊 · 傍晚天际线"),
+    ("01-dusk-skyline.jpg", 1400, 933, "01", "傍晚天际线"),
     ("02-clouds.jpg", 933, 1400, "02", "云层之上 · 高度 120m"),
     ("03-river.jpg", 1400, 875, "03", "潮白河 · 低空掠过"),
     ("04-night-city.jpg", 933, 1400, "04", "夜里的城市 · 长曝光"),

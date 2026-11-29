@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 往相册里加照片：压尺寸 → 落到 content/gallery/<分类>/ → 追加说明 → 重新构建。
-// 用法：node scripts/add-photos.mjs 图1.jpg 图2.jpg --cat 航拍 --caption "燕郊 · 傍晚天际线" [--push]
+// 用法：node scripts/add-photos.mjs 图1.jpg 图2.jpg --cat 航拍 --caption "傍晚天际线" [--push]
 //       --push 会在构建完后接着跑 scripts/deploy-github.mjs（需要 GH_TOKEN）
 //       --keep 保留原图尺寸，不压缩
 import fs from "node:fs";
