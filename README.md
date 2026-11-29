@@ -358,3 +358,13 @@ Worker 路由两条：`wyr.de5.net/api/*` 与 `www.wyr.de5.net/api/*` → `yaora
 
 - `site.config.mjs`：`url: "https://wyr.de5.net"`，`apiBase: ""`（留空 = 同源 `/api`，本地 `wrangler dev` 也用同源）。
 - `admin/index.html`：`API_BASE = ""`，同样走同源。
+### 部署后必须清一次 CDN 缓存
+
+Cloudflare 代理之后 `/assets/` 下的文件会被边缘缓存（实测：推了新占位图，线上仍是旧图，带 `?cb=1` 才是新的）。改完图/样式推送完，顺手清一次：
+
+```js
+POST /zones/c57554cde019b714df9f319eb8fcc5a0/purge_cache
+{ "files": ["https://wyr.de5.net/assets/gallery/航拍/01-dusk-skyline.svg", "https://wyr.de5.net/", "https://wyr.de5.net/gallery.html"] }
+```
+
+（`mcp__cloudflare-api__execute` 里写 `async () => { await fetch(…, {method:"POST", headers:{...}}); }`，返回 `success:true` 即可。）
