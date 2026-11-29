@@ -165,7 +165,8 @@ node scripts/verify-ui.mjs
 - Character：exact、安静、略冷。句子短，判断明确，不喊口号。
 - World：夜间值班的仪器台 + 高空画面。冷灰蓝黑中性色，唯一强调色是 R 标志上的砖红。
 - Signature：一枚 6×6 的方形砖红记号（不是发光圆点）；正文里只在句号、状态点、小节标签上出现。
-- 一屏一个亮点：首页右侧的 R 玻璃面板、相册里的真实照片，其余位置保持安静。
+- 一屏一个亮点：首页的手写签名、相册里的真实照片，其余位置保持安静。
+- R 标志不作为大卡片出现：它退到整站背景里，用 42px 高斯模糊 + 0.42 不透明度做环境底色（.backdrop）。
 
 ### 变量（assets/css/main.css 顶部）
 
@@ -187,6 +188,8 @@ node scripts/verify-ui.mjs
 ### 动效
 
 只动 transform 与 opacity，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
+首页签名（assets/img/signature.svg，由 content/brand/src/signature.png 用华文行楷渲染后包成 SVG）用 clip-path 从左到右写出，
+配一次 1.5s 的白色 bloom；只播一次，不循环。
 滚动揭示用 IntersectionObserver（rootMargin `0px 0px -12% 0px`、threshold .08）。
 
 ## 七、视觉与交互清单
