@@ -16,8 +16,8 @@ specs = [
     ("06-horizon.jpg", 1400, 788, "06", "地平线 · 逆光"),
 ]
 
-TOP = (12, 18, 36)
-BOTTOM = (6, 7, 12)
+TOP = (24, 33, 58)
+BOTTOM = (11, 14, 26)
 
 for name, w, h, num, label in specs:
     img = Image.new("RGB", (w, h), BOTTOM)
@@ -38,27 +38,26 @@ for name, w, h, num, label in specs:
     gd = ImageDraw.Draw(grid)
     step = 64
     for x in range(0, w, step):
-        gd.line([(x, 0), (x, h)], fill=(255, 255, 255, 9), width=1)
+        gd.line([(x, 0), (x, h)], fill=(255, 255, 255, 16), width=1)
     for y in range(0, h, step):
-        gd.line([(0, y), (w, y)], fill=(255, 255, 255, 9), width=1)
+        gd.line([(0, y), (w, y)], fill=(255, 255, 255, 16), width=1)
     img = Image.alpha_composite(img.convert("RGBA"), grid)
 
     d = ImageDraw.Draw(img)
     # 四角裁切记号
     m, ln = 46, 26
     for cx, cy, dx, dy in ((m, m, 1, 1), (w - m, m, -1, 1), (m, h - m, 1, -1), (w - m, h - m, -1, -1)):
-        d.line([(cx, cy), (cx + ln * dx, cy)], fill=(255, 255, 255, 34), width=1)
-        d.line([(cx, cy), (cx, cy + ln * dy)], fill=(255, 255, 255, 34), width=1)
+        d.line([(cx, cy), (cx + ln * dx, cy)], fill=(255, 255, 255, 52), width=1)
+        d.line([(cx, cy), (cx, cy + ln * dy)], fill=(255, 255, 255, 52), width=1)
 
     f_num = ImageFont.truetype(FONT_MONO, 26)
-    f_cjk = ImageFont.truetype(FONT_CJK, 40)
 
+    # 画面里只留编号与状态，说明文字交给页面上的 figcaption，避免一行字出现两遍
     x0 = m + 6
-    y0 = h - m - 96
+    y0 = m + 4
     d.rectangle([x0, y0, x0 + 7, y0 + 7], fill=(216, 85, 74, 255))
-    d.text((x0 + 22, y0 - 9), num, font=f_num, fill=(243, 245, 249, 110))
-    d.text((x0 - 2, y0 + 30), label, font=f_cjk, fill=(243, 245, 249, 190))
-    d.text((x0, y0 + 82), "PHOTO PENDING", font=ImageFont.truetype(FONT_MONO, 15), fill=(243, 245, 249, 70))
+    d.text((x0 + 22, y0 - 9), num, font=f_num, fill=(243, 245, 249, 165))
+    d.text((x0, y0 + 30), "PHOTO PENDING", font=ImageFont.truetype(FONT_MONO, 15), fill=(243, 245, 249, 105))
 
     img.convert("RGB").save(os.path.join(OUT, name), quality=82, optimize=True, progressive=True)
     print(name, os.path.getsize(os.path.join(OUT, name)) // 1024, "KB")
