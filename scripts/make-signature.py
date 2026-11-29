@@ -18,7 +18,7 @@ OUT_SVG = os.path.join(ROOT, "assets", "img", "signature-line.svg")
 SRC_PNG = os.path.join(ROOT, "content", "brand", "src", "signature.png")
 PREVIEW = os.path.join(ROOT, "shots", os.environ.get("SIGOUT", "_sig-preview.html"))
 
-TOTAL = 2.1
+TOTAL = float(os.environ.get("SIGTOTAL", "2.3"))
 MIN_D = 0.12
 PRUNE = float(os.environ.get("SIGPRUNE", "0.45"))  # 毛刺长度阈值（× 墨宽）
 MIN_LEN = 0.018     # 短于此比例的笔画直接丢掉（× 字高）
@@ -199,31 +199,69 @@ for s in strokes:
     ordered.append(pts)
     prev_end = pts[-1]
 
-smooth = [chaikin(smooth_pts(p, 13, 3), 3) for p in ordered]
+EXT = thick * float(os.environ.get("SIGEXT", "0"))
+
+
+def extend(pts, d):
+    if len(pts) < 3 or d <= 0:
+        return pts
+    def go(a, b):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+        return (b[0] + (b[0] - a[0]) / L * d, b[1] + (b[1] - a[1]) / L * d)
+    return [go(pts[2], pts[0])] + list(pts) + [go(pts[-3], pts[-1])]
+
+
+smooth = [chaikin(extend(smooth_pts(p, 13, 3), EXT), 3) for p in ordered]
 lens = [sum(math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) for i in range(1, len(p))) for p in smooth]
 keep = [(p, L) for p, L in zip(smooth, lens) if L >= H * MIN_LEN]
 total_len = sum(L for _p, L in keep) or 1.0
 SW = round(H * float(os.environ.get("SIGSW", "0.050")), 1)
 
-raw_paths = []
-for pts, L in keep:
+LINK_MAX = float(os.environ.get("SIGLINK", "0"))   # 0 = 不提笔连线；>0 时小于该距离（× 字高）的笔画用细线连起来
+LINK_W = float(os.environ.get("SIGLINKW", "0.55"))  # 连线的线宽（× 主线宽）
+
+items = []  # (kind, d, length)
+for i, (pts, L) in enumerate(keep):
     d = bezier_d(pts, eps=thick * 0.020)
-    if d:
-        raw_paths.append((d, max(MIN_D, TOTAL * (L / total_len) * 1.1)))
-raw_total = sum(p[1] * 0.92 for p in raw_paths[:-1]) + raw_paths[-1][1]
-scale = TOTAL / raw_total
-paths, t = [], 0.0
-for d, dur in raw_paths:
-    dur *= scale
-    paths.append((d, dur, t))
+    if not d:
+        continue
+    if items and LINK_MAX > 0:
+        p_end = keep[i - 1][0][-1]
+        p_beg = pts[0]
+        gap = math.hypot(p_beg[0] - p_end[0], p_beg[1] - p_end[1])
+        if 0 < gap <= H * LINK_MAX:
+            mx, my = (p_end[0] + p_beg[0]) / 2.0, (p_end[1] + p_beg[1]) / 2.0
+            nx, ny = -(p_beg[1] - p_end[1]) / gap, (p_beg[0] - p_end[0]) / gap
+            bump = gap * 0.22
+            if ny < 0:
+                nx, ny = -nx, -ny
+            link = [(p_end[0], p_end[1]), (mx + nx * bump, my + ny * bump), (p_beg[0], p_beg[1])]
+            ld = bezier_d(chaikin(link, 2), eps=thick * 0.02)
+            if ld:
+                items.append(("link", ld, gap * 1.12))
+    items.append(("ink", d, L))
+
+item_total = sum(max(L, H * 0.03) for _k, _d, L in items) or 1.0
+scale = TOTAL / item_total
+drawn, t = [], 0.0
+for kind, d, L in items:
+    dur = max(0.05 if kind == "link" else MIN_D, TOTAL * (max(L, H * 0.03) / item_total))
+    drawn.append((kind, d, dur, t))
     t += dur * 0.92
 
 svg = ('<svg class="sig-svg" viewBox="0 0 %d %d" width="%d" height="%d" aria-hidden="true" focusable="false">'
-       '<g fill="none" stroke="currentColor" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round">'
-       % (W, H, W, H, SW))
-for d, dur, delay in paths:
-    svg += '<path class="sig-line" pathLength="1" d="%s" style="--d:%.2fs;--t:%.2fs"/>' % (d, dur, delay)
+       % (W, H, W, H))
+svg += ('<g class="sig-link" fill="none" stroke="currentColor" stroke-width="%s" stroke-linecap="round">' % round(SW * LINK_W, 1))
+for kind, d, dur, delay in drawn:
+    if kind == "link":
+        svg += '<path class="sig-line" pathLength="1" d="%s" style="--d:%.2fs;--t:%.2fs"/>' % (d, dur, delay)
+svg += "</g>"
+svg += ('<g class="sig-ink" fill="none" stroke="currentColor" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round">' % SW)
+for kind, d, dur, delay in drawn:
+    if kind == "ink":
+        svg += '<path class="sig-line" pathLength="1" d="%s" style="--d:%.2fs;--t:%.2fs"/>' % (d, dur, delay)
 svg += "</g></svg>\n"
+paths = [x for x in drawn]
 
 os.makedirs(os.path.dirname(OUT_SVG), exist_ok=True)
 with open(OUT_SVG, "w", encoding="utf-8") as f:
