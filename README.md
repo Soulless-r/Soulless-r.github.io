@@ -187,22 +187,25 @@ node scripts/verify-ui.mjs
 
 ### 动效
 
-只动 transform 与 opacity，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
-首页签名（assets/img/signature.svg，由 content/brand/src/signature.png 用华文行楷渲染后包成 SVG）用 clip-path 从左到右写出，
-配一次 1.5s 的白色 bloom；只播一次，不循环。
+只动 transform 与 opacity 与 stroke-dashoffset，时长走 --dur / --dur-slow；`prefers-reduced-motion` 下全部关闭并保留终态。
 滚动揭示用 IntersectionObserver（rootMargin `0px 0px -12% 0px`、threshold .08）。
 
-## 七、视觉与交互清单
+### 首页手写签名（逐笔写出）
 
-- **液态玻璃三件套**：`backdrop-filter: blur(22px) saturate(170%)` + `::before` 用
-  `mask-composite: exclude` 做 1px 渐变描边 + `::after` 左上柔光斑。
-- **背景**：`.aurora`（4 层径向渐变，26s 缓动漂移）、`.grain`（SVG 噪点 data URI，3.5%）、`.vignette`。
-- **动效**：滚动揭示（IntersectionObserver）、指针光斑跟随、英雄区视差、
-  阅读进度条、目录随滚动高亮、代码块一键复制；全部在 `prefers-reduced-motion` 下关闭。
-- **无障碍**：语义化标签、`aria-current` 标注当前页、可见焦点环、`text-wrap: balance` 标题；
-  打印样式单独降级为白底黑字。
-- **响应式**：1080 / 820 / 520 三档断点，320px 到 1440px 均无横向溢出（已验证）。
-- **性能**：单 CSS 单 JS、无字体请求（系统字体栈）、图片预压缩，首屏基本没有阻塞资源。
+三件事必须一起成立，少一件就不动：
+
+1. `scripts/make-signature.py` 用华文行楷（`C:\Windows\Fonts\STXINGKA.TTF`）渲染「幺然」，
+   细化成单像素骨架，追踪出 24 段折线，再按「就近接笔」排成笔顺，输出
+   `assets/img/signature.svg`：24 条 `path.sig-ink`（`pathLength="1"` + `stroke-dasharray:1`）
+   + 一条 `image.sig-solid`（白字透明底的 base64 PNG，作终态）。
+2. 每段笔画的时长与延迟按长度分摊（总长约 1.9s），写成行内 `style="--d:..;--t:.."`，
+   由 `.sig-ink` 的 `animation:sigDraw var(--d) linear var(--t) forwards` 揭笔。
+3. **必须内联进 HTML**：`scripts/build.mjs` 读 `assets/img/signature.svg` 并替换 `src/pages/index.html`
+   里的 `{{SIGNATURE}}`。用 `<img src="...svg">` 加载时 Chromium 把 SVG 当静态图，CSS 动画一律不跑
+   （实测：整幅字从一开始就全亮）。
+
+收尾：`.sig-solid` 在 1.9s 处用 0.3s 淡入，把骨架笔画换成行楷终态；`.hello .sign` 同时放一次白色 bloom。
+改字或换字体就改 `make-signature.py` 顶部参数重跑，再 `node scripts/build.mjs`。
 
 ## 八、已知取舍
 
