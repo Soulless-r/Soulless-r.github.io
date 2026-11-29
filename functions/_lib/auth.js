@@ -49,16 +49,17 @@ export function readCookie(request, name = COOKIE) {
   return "";
 }
 
-export function cookieHeader(token, { maxAgeSec = 43200, secure = true } = {}) {
+// sameSite：同源部署用 Lax；后台在另一个域（GitHub Pages + Worker）时必须 None 且带 Secure。
+export function cookieHeader(token, { maxAgeSec = 43200, secure = true, sameSite = "Lax" } = {}) {
   return (
     COOKIE + "=" + encodeURIComponent(token) +
-    "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + maxAgeSec +
+    "; Path=/; HttpOnly; SameSite=" + sameSite + "; Max-Age=" + maxAgeSec +
     (secure ? "; Secure" : "")
   );
 }
 
-export const clearCookieHeader = (secure = true) =>
-  COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : "");
+export const clearCookieHeader = (secure = true, sameSite = "Lax") =>
+  COOKIE + "=; Path=/; HttpOnly; SameSite=" + sameSite + "; Max-Age=0" + (secure ? "; Secure" : "");
 
 export async function verifyPassword(env, given) {
   const want = env.ADMIN_PASSWORD || "";

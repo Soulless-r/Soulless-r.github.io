@@ -8,6 +8,9 @@ export const site = {
   author: "王一然",
   email: "hi@yaoran.example",
   url: "https://yaoran.example",
+  // 后端 API 的地址。站点在 GitHub Pages 上是纯静态，留言板/后台要走跨域的 Worker。
+  // 留空 = 同源 /api（本地 wrangler pages dev 时用这个）。
+  apiBase: "https://yaoran-api.yaoran.workers.dev",
   // Cloudflare Turnstile 的站点密钥（公开的，可以写在这里）。留空则留言板不显示人机校验，
   // 上线前到 Cloudflare Dashboard → Turnstile 建一个站点，把 Site Key 填这里、Secret Key 配成 TURNSTILE_SECRET。
   turnstileSiteKey: "",

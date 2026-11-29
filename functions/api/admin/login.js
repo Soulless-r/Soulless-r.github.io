@@ -11,13 +11,15 @@ export async function onRequestPost({ request, env }) {
   const token = await issueToken(env);
   const host = new URL(request.url).hostname;
   const secure = host !== "localhost" && host !== "127.0.0.1";
-  return json({ ok: true }, 200, { "set-cookie": cookieHeader(token, { secure }) });
+  const sameSite = env.COOKIE_SAMESITE || "Lax";
+  return json({ ok: true }, 200, { "set-cookie": cookieHeader(token, { secure, sameSite }) });
 }
 
-export async function onRequestDelete({ request }) {
+export async function onRequestDelete({ request, env }) {
   const host = new URL(request.url).hostname;
   const secure = host !== "localhost" && host !== "127.0.0.1";
-  return json({ ok: true }, 200, { "set-cookie": clearCookieHeader(secure) });
+  const sameSite = env.COOKIE_SAMESITE || "Lax";
+  return json({ ok: true }, 200, { "set-cookie": clearCookieHeader(secure, sameSite) });
 }
 
 export async function onRequestGet({ request, env }) {

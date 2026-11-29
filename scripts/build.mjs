@@ -363,6 +363,7 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
     nav + "\n" + opts.body + "\n" + footer + "\n" +
+    (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"

@@ -61,6 +61,10 @@
     if (empty) empty.hidden = loaded > 0;
   }
 
+  // 纯静态托管（GitHub Pages）时后端在另一个源上；本地 pages dev 仍走同源 /api。
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var API = isLocal ? "" : String(window.SITE_API_BASE || "").replace(/\/$/, "");
+
   var staticOnly = false;
 
   function degrade() {
@@ -77,7 +81,7 @@
   function load() {
     if (staticOnly) return;
     more.disabled = true;
-    fetch("/api/comments?page=board&limit=" + PAGE_SIZE + "&offset=" + offset, { headers: { accept: "application/json" } })
+    fetch(API + "/api/comments?page=board&limit=" + PAGE_SIZE + "&offset=" + offset, { headers: { accept: "application/json" } })
       .then(function (r) {
         var ct = r.headers.get("content-type") || "";
         if (!r.ok || ct.indexOf("json") < 0) { degrade(); throw new Error("STATIC_ONLY"); }
@@ -94,7 +98,14 @@
       .catch(function (err) {
         if (err && err.message === "STATIC_ONLY") return;
         if (totalEl) totalEl.textContent = "—";
-        if (empty) { empty.hidden = false; empty.textContent = "留言暂时读不出来：" + err.message; }
+        // 跨域后端拿不到（DNS/网络），不要甩英文报错给读者
+        var unreachable = err && (err.name === "TypeError" || /fetch|network/i.test(err.message || ""));
+        if (empty) {
+          empty.hidden = false;
+          empty.textContent = unreachable
+            ? "留言板这会儿连不上后台，先给幺然写信吧。"
+            : "留言暂时读不出来：" + err.message;
+        }
       });
   }
 
@@ -131,7 +142,7 @@
     btn.disabled = true;
     msg.textContent = "发送中…";
 
-    fetch("/api/comments", {
+    fetch(API + "/api/comments", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload)
@@ -147,7 +158,8 @@
       })
       .catch(function (err) {
         msg.className = "form-msg is-bad";
-        msg.textContent = err.message;
+        var unreachable = err && (err.name === "TypeError" || /fetch|network/i.test(err.message || ""));
+        msg.textContent = unreachable ? "发不出去：后台这会儿连不上。稍后再试，或直接写信。" : err.message;
       })
       .then(function () { btn.disabled = false; });
   });

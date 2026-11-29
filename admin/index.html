@@ -205,11 +205,14 @@
     setTimeout(function () { el.remove(); }, 3200);
   }
 
+  // 与 site.config.mjs 的 apiBase 保持一致；本地 pages dev 走同源。
+  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://yaoran-api.yaoran.workers.dev";
+
   function api(path, opts) {
     opts = opts || {};
-    opts.credentials = "same-origin";
+    opts.credentials = "include";
     opts.headers = Object.assign({ accept: "application/json" }, opts.headers || {});
-    return fetch(path, opts).then(function (r) {
+    return fetch(API_BASE + path, opts).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: "服务器没有响应" }; })
         .then(function (d) {
           if (!r.ok || d.ok === false) throw new Error(d.error || ("HTTP " + r.status));
@@ -397,7 +400,7 @@
     var btn = $("#g-upload");
     btn.disabled = true;
     $("#g-status").textContent = "上传中…（" + Math.round(f.size / 1024) + "KB → " + cat + "）";
-    fetch("/api/upload", { method: "POST", body: fd, credentials: "same-origin" })
+    fetch(API_BASE + "/api/upload", { method: "POST", body: fd, credentials: "include" })
       .then(function (r) {
         return r.json().catch(function () { return { ok: false, error: "服务器没有响应" }; })
           .then(function (d) {

@@ -1,0 +1,254 @@
+﻿2026-11-29T04:25:57.1400285Z Current runner version: '2.338.2'
+2026-11-29T04:25:57.1425826Z ##[group]Runner Image Provisioner
+2026-11-29T04:25:57.1426690Z Hosted Compute Agent
+2026-11-29T04:25:57.1427429Z Version: 20261111.635
+2026-11-29T04:25:57.1428074Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T04:25:57.1428836Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T04:25:57.1429547Z Worker ID: {0bcea6a5-3da0-43d8-a1f3-c42c6b7d9eb7}
+2026-11-29T04:25:57.1430245Z Region: westus3
+2026-11-29T04:25:57.1430866Z Cloud: Azure
+2026-11-29T04:25:57.1431728Z ##[endgroup]
+2026-11-29T04:25:57.1433835Z ##[group]Operating System
+2026-11-29T04:25:57.1434521Z Ubuntu
+2026-11-29T04:25:57.1435078Z 26.04.1
+2026-11-29T04:25:57.1435667Z LTS
+2026-11-29T04:25:57.1436183Z ##[endgroup]
+2026-11-29T04:25:57.1436725Z ##[group]Runner Image
+2026-11-29T04:25:57.1437374Z Image: ubuntu-26.04
+2026-11-29T04:25:57.1437935Z Version: 20261122.9.1
+2026-11-29T04:25:57.1439273Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-29T04:25:57.1440804Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-29T04:25:57.1442160Z ##[endgroup]
+2026-11-29T04:25:57.1445096Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T04:25:57.1447321Z Actions: read
+2026-11-29T04:25:57.1447955Z ArtifactMetadata: read
+2026-11-29T04:25:57.1448664Z Attestations: read
+2026-11-29T04:25:57.1449229Z Checks: read
+2026-11-29T04:25:57.1449793Z CodeQuality: read
+2026-11-29T04:25:57.1450410Z Contents: read
+2026-11-29T04:25:57.1450951Z Deployments: read
+2026-11-29T04:25:57.1451910Z Discussions: read
+2026-11-29T04:25:57.1452807Z Drives: read
+2026-11-29T04:25:57.1453330Z Issues: read
+2026-11-29T04:25:57.1453924Z Metadata: read
+2026-11-29T04:25:57.1454562Z Models: read
+2026-11-29T04:25:57.1455133Z Packages: read
+2026-11-29T04:25:57.1455691Z Pages: read
+2026-11-29T04:25:57.1456256Z PullRequests: read
+2026-11-29T04:25:57.1456874Z RepositoryProjects: read
+2026-11-29T04:25:57.1457513Z SecurityEvents: read
+2026-11-29T04:25:57.1458152Z Statuses: read
+2026-11-29T04:25:57.1458754Z VulnerabilityAlerts: read
+2026-11-29T04:25:57.1459345Z ##[endgroup]
+2026-11-29T04:25:57.1461760Z Secret source: None
+2026-11-29T04:25:57.1462673Z Cache mode: write
+2026-11-29T04:25:57.1463467Z Prepare workflow directory
+2026-11-29T04:25:57.1814260Z Prepare all required actions
+2026-11-29T04:25:57.1862814Z Getting action download info
+2026-11-29T04:25:57.4977746Z Download action repository 'actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10' (SHA:df4cb1c069e1874edd31b4311f1884172cec0e10)
+2026-11-29T04:25:57.5869995Z Download action repository 'gacts/install-dnscontrol@890ba3249712c51203ccb7aba63307c0091e921b' (SHA:890ba3249712c51203ccb7aba63307c0091e921b)
+2026-11-29T04:25:58.1595010Z Complete job name: Tests
+2026-11-29T04:25:58.2512907Z ##[group]Run actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+2026-11-29T04:25:58.2514115Z with:
+2026-11-29T04:25:58.2514608Z   repository: is-a-dev/register
+2026-11-29T04:25:58.2518672Z   token: ***
+2026-11-29T04:25:58.2519157Z   ssh-strict: true
+2026-11-29T04:25:58.2519645Z   ssh-user: git
+2026-11-29T04:25:58.2520139Z   persist-credentials: true
+2026-11-29T04:25:58.2520677Z   clean: true
+2026-11-29T04:25:58.2521169Z   sparse-checkout-cone-mode: true
+2026-11-29T04:25:58.2521910Z   fetch-depth: 1
+2026-11-29T04:25:58.2522395Z   fetch-tags: false
+2026-11-29T04:25:58.2522909Z   show-progress: true
+2026-11-29T04:25:58.2523414Z   lfs: false
+2026-11-29T04:25:58.2523885Z   submodules: false
+2026-11-29T04:25:58.2524393Z   set-safe-directory: true
+2026-11-29T04:25:58.2525204Z ##[endgroup]
+2026-11-29T04:25:58.5139123Z Syncing repository: is-a-dev/register
+2026-11-29T04:25:58.5141126Z ##[group]Getting Git version info
+2026-11-29T04:25:58.5142809Z Working directory is '/home/runner/work/register/register'
+2026-11-29T04:25:58.5144322Z [command]/usr/bin/git version
+2026-11-29T04:25:58.5152049Z git version 2.56.1
+2026-11-29T04:25:58.5174896Z ##[endgroup]
+2026-11-29T04:25:58.5189593Z Temporarily overriding HOME='/home/runner/work/_temp/0071996c-5992-4748-922d-7167d3f96083' before making global git config changes
+2026-11-29T04:25:58.5191990Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T04:25:58.5195319Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/register/register
+2026-11-29T04:25:58.5261521Z Deleting the contents of '/home/runner/work/register/register'
+2026-11-29T04:25:58.5265877Z ##[group]Determining repository object format
+2026-11-29T04:25:58.5268632Z ##[endgroup]
+2026-11-29T04:25:58.5270229Z ##[group]Initializing the repository
+2026-11-29T04:25:58.5274610Z [command]/usr/bin/git init /home/runner/work/register/register
+2026-11-29T04:25:58.5374444Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T04:25:58.5375867Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T04:25:58.5377036Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T04:25:58.5377991Z hint: call:
+2026-11-29T04:25:58.5378539Z hint:
+2026-11-29T04:25:58.5379197Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T04:25:58.5379966Z hint:
+2026-11-29T04:25:58.5380705Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T04:25:58.5382563Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T04:25:58.5383649Z hint:
+2026-11-29T04:25:58.5384408Z hint: 	git branch -m <name>
+2026-11-29T04:25:58.5385485Z hint:
+2026-11-29T04:25:58.5386806Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T04:25:58.5389035Z Initialized empty Git repository in /home/runner/work/register/register/.git/
+2026-11-29T04:25:58.5399138Z [command]/usr/bin/git remote add origin https://github.com/is-a-dev/register
+2026-11-29T04:25:58.5454187Z ##[endgroup]
+2026-11-29T04:25:58.5459199Z ##[group]Disabling automatic garbage collection
+2026-11-29T04:25:58.5460623Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T04:25:58.5494588Z ##[endgroup]
+2026-11-29T04:25:58.5496771Z ##[group]Setting up auth
+2026-11-29T04:25:58.5498467Z Removing SSH command configuration
+2026-11-29T04:25:58.5502333Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T04:25:58.5536271Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T04:25:58.5947769Z Removing HTTP extra header
+2026-11-29T04:25:58.5954282Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T04:25:58.5989507Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T04:25:58.6257546Z Removing includeIf entries pointing to credentials config files
+2026-11-29T04:25:58.6263943Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T04:25:58.6298093Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T04:25:58.6589268Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T04:25:58.6634790Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/register/register/.git.path /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:25:58.6671136Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/register/register/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:25:58.6714027Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:25:58.6749031Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:25:58.6780367Z ##[endgroup]
+2026-11-29T04:25:58.6781152Z ##[group]Fetching the repository
+2026-11-29T04:25:58.6789572Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7fcfd2eb205788a3b6b019c492ecd788cb33bcc7:refs/remotes/pull/63403/merge
+2026-11-29T04:25:59.6841561Z From https://github.com/is-a-dev/register
+2026-11-29T04:25:59.6844065Z  * [new ref]           7fcfd2eb205788a3b6b019c492ecd788cb33bcc7 -> pull/63403/merge
+2026-11-29T04:25:59.6850281Z ##[endgroup]
+2026-11-29T04:25:59.6852543Z ##[group]Determining the checkout info
+2026-11-29T04:25:59.6854701Z ##[endgroup]
+2026-11-29T04:25:59.6857994Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T04:25:59.6912389Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T04:25:59.6946158Z ##[group]Checking out the ref
+2026-11-29T04:25:59.6949224Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/63403/merge
+2026-11-29T04:26:00.4935178Z Note: switching to 'refs/remotes/pull/63403/merge'.
+2026-11-29T04:26:00.4935941Z 
+2026-11-29T04:26:00.4936550Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T04:26:00.4937868Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T04:26:00.4939239Z state without impacting any branches by switching back to a branch.
+2026-11-29T04:26:00.4939925Z 
+2026-11-29T04:26:00.4940559Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T04:26:00.4942067Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T04:26:00.4942753Z 
+2026-11-29T04:26:00.4943186Z   git switch -c <new-branch-name>
+2026-11-29T04:26:00.4943765Z 
+2026-11-29T04:26:00.4944199Z Or undo this operation with:
+2026-11-29T04:26:00.4944889Z 
+2026-11-29T04:26:00.4945336Z   git switch -
+2026-11-29T04:26:00.4945816Z 
+2026-11-29T04:26:00.4946463Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T04:26:00.4947196Z 
+2026-11-29T04:26:00.4948088Z HEAD is now at 7fcfd2eb Merge b81d733488ca8a5e6cd8225c2aba9f3093d6be3f into 2803186b5c60df56371e4fe98bbdd2787621c850
+2026-11-29T04:26:00.4953765Z ##[endgroup]
+2026-11-29T04:26:00.5000188Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T04:26:00.5027571Z 7fcfd2eb205788a3b6b019c492ecd788cb33bcc7
+2026-11-29T04:26:00.5310883Z ##[group]Run npm ci
+2026-11-29T04:26:00.5312107Z [36;1mnpm ci[0m
+2026-11-29T04:26:00.5352053Z shell: /usr/bin/bash -e {0}
+2026-11-29T04:26:00.5353046Z ##[endgroup]
+2026-11-29T04:26:03.7114371Z 
+2026-11-29T04:26:03.7115196Z added 143 packages, and audited 144 packages in 3s
+2026-11-29T04:26:03.7115783Z 
+2026-11-29T04:26:03.7116286Z 46 packages are looking for funding
+2026-11-29T04:26:03.7117053Z   run `npm fund` for details
+2026-11-29T04:26:03.7192817Z 
+2026-11-29T04:26:03.7193105Z 5 vulnerabilities (3 moderate, 2 high)
+2026-11-29T04:26:03.7193417Z 
+2026-11-29T04:26:03.7193517Z To address all issues, run:
+2026-11-29T04:26:03.7193763Z   npm audit fix
+2026-11-29T04:26:03.7193894Z 
+2026-11-29T04:26:03.7193988Z Run `npm audit` for details.
+2026-11-29T04:26:03.7789518Z ##[group]Run echo "PR_AUTHOR=Soulless-r" >> "$GITHUB_ENV"
+2026-11-29T04:26:03.7790034Z [36;1mecho "PR_AUTHOR=Soulless-r" >> "$GITHUB_ENV"[0m
+2026-11-29T04:26:03.7790404Z [36;1mecho "PR_AUTHOR_ID=337024457" >> "$GITHUB_ENV"[0m
+2026-11-29T04:26:03.7790899Z [36;1mecho "PR_LABELS=$(gh pr view 63403 --json labels --jq '[.labels[].name]')" >> "$GITHUB_ENV"[0m
+2026-11-29T04:26:03.7791834Z [36;1mecho "CHANGED_FILES=$(gh api --jq '[.[] | select(.status != "removed") | .filename]' "repos/is-a-dev/register/pulls/$PR/files")" >> "$GITHUB_ENV"[0m
+2026-11-29T04:26:03.7792834Z [36;1mecho "DELETED_FILES=$(gh api --jq '[.[] | select(.status == "removed") | {name: .filename, data: .patch}]' "repos/is-a-dev/register/pulls/$PR/files")" >> "$GITHUB_ENV"[0m
+2026-11-29T04:26:03.7824462Z shell: /usr/bin/bash -e {0}
+2026-11-29T04:26:03.7824728Z env:
+2026-11-29T04:26:03.7827236Z   GH_TOKEN: ***
+2026-11-29T04:26:03.7827451Z   PR: 63403
+2026-11-29T04:26:03.7827638Z ##[endgroup]
+2026-11-29T04:26:05.2955127Z ##[group]Run npx ava tests/*.test.js --timeout=1m
+2026-11-29T04:26:05.2955539Z [36;1mnpx ava tests/*.test.js --timeout=1m[0m
+2026-11-29T04:26:05.2986559Z shell: /usr/bin/bash -e {0}
+2026-11-29T04:26:05.2986806Z env:
+2026-11-29T04:26:05.2987003Z   PR_AUTHOR: Soulless-r
+2026-11-29T04:26:05.2987230Z   PR_AUTHOR_ID: 337024457
+2026-11-29T04:26:05.2987488Z   PR_LABELS: ["reason: incomplete pr","domain"]
+2026-11-29T04:26:05.2987805Z   CHANGED_FILES: ["domains/wyr.json"]
+2026-11-29T04:26:05.2988057Z   DELETED_FILES: []
+2026-11-29T04:26:05.2988263Z ##[endgroup]
+2026-11-29T04:26:05.9078582Z 
+2026-11-29T04:26:06.9194500Z   ✔ json › JSON files should not be in the root directory (786ms)
+2026-11-29T04:26:06.9196088Z   ✔ json › All files should be valid JSON (787ms)
+2026-11-29T04:26:06.9197973Z   ✔ json › All files should have valid file names (472ms)
+2026-11-29T04:26:07.3883832Z   ✔ domains › Nested subdomains should not exist without a parent subdomain (1.2s)
+2026-11-29T04:26:07.3913242Z   ✔ domains › Nested subdomains should not exist if any parent subdomain has NS records (937ms)
+2026-11-29T04:26:07.3933013Z   ✔ domains › Nested subdomains should be owned by the parent subdomain's owner (446ms)
+2026-11-29T04:26:07.3934775Z   ✔ domains › Users are limited to one single character subdomain (177ms)
+2026-11-29T04:26:07.6159784Z   ✔ pr › Users can only update their own subdomains
+2026-11-29T04:26:08.3803103Z   ✔ proxy › Domains with proxy enabled must have at least one proxy-able record (471ms)
+2026-11-29T04:26:08.3812269Z   ✔ proxy › Domains with specific records must not have proxy enabled
+2026-11-29T04:26:09.3626230Z   ✔ records › All files should have valid records (625ms)
+2026-11-29T04:26:09.3651994Z   ✔ records › Root subdomains should have at least one usable record
+2026-11-29T04:26:09.5241147Z   ✘ [fail]: json › All files should have valid required and optional fields wyr.json: Owner email should not be a GitHub no-reply email
+2026-11-29T04:26:09.6400565Z   ─
+2026-11-29T04:26:09.6401130Z 
+2026-11-29T04:26:09.6402046Z   json › All files should have valid required and optional fields
+2026-11-29T04:26:09.6402795Z 
+2026-11-29T04:26:09.6403094Z   tests/json.test.js:141
+2026-11-29T04:26:09.6403480Z 
+2026-11-29T04:26:09.6404030Z    140:         t.regex(data.owner.email, emailRegex, `${file}: Owner email sho…
+2026-11-29T04:26:09.6404910Z    141:         t.false(                                                        
+2026-11-29T04:26:09.6405839Z    142:             data.owner.email.endsWith("@users.noreply.github.com"),     
+2026-11-29T04:26:09.6406541Z 
+2026-11-29T04:26:09.6406947Z   wyr.json: Owner email should not be a GitHub no-reply email
+2026-11-29T04:26:09.6407564Z 
+2026-11-29T04:26:09.6407848Z   Value is not `false`:
+2026-11-29T04:26:09.6408216Z 
+2026-11-29T04:26:09.6408466Z   true
+2026-11-29T04:26:09.6408836Z 
+2026-11-29T04:26:09.6409346Z   › processFile (file://tests/json.test.js:141:16)
+2026-11-29T04:26:09.6410176Z   › async file://tests/json.test.js:178:5
+2026-11-29T04:26:09.6410694Z 
+2026-11-29T04:26:09.6411028Z   ─
+2026-11-29T04:26:09.6411504Z 
+2026-11-29T04:26:09.6411786Z   1 test failed
+2026-11-29T04:26:09.7058680Z ##[error]Process completed with exit code 1.
+2026-11-29T04:26:09.7241227Z Post job cleanup.
+2026-11-29T04:26:09.8139209Z [command]/usr/bin/git version
+2026-11-29T04:26:09.8183710Z git version 2.56.1
+2026-11-29T04:26:09.8256299Z Temporarily overriding HOME='/home/runner/work/_temp/792beb1a-31e3-4620-a89d-8ced1d693665' before making global git config changes
+2026-11-29T04:26:09.8258835Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T04:26:09.8261916Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/register/register
+2026-11-29T04:26:09.8296300Z Removing SSH command configuration
+2026-11-29T04:26:09.8303321Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T04:26:09.8342774Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T04:26:09.8648209Z Removing HTTP extra header
+2026-11-29T04:26:09.8653414Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T04:26:09.8689280Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T04:26:09.8986446Z Removing includeIf entries pointing to credentials config files
+2026-11-29T04:26:09.8994467Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T04:26:09.9018114Z includeif.gitdir:/home/runner/work/register/register/.git.path
+2026-11-29T04:26:09.9019133Z includeif.gitdir:/home/runner/work/register/register/.git/worktrees/*.path
+2026-11-29T04:26:09.9020091Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T04:26:09.9020841Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T04:26:09.9028477Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/register/register/.git.path
+2026-11-29T04:26:09.9053778Z /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9066644Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/register/register/.git.path /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9116072Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/register/register/.git/worktrees/*.path
+2026-11-29T04:26:09.9148922Z /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9160825Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/register/register/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9213446Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T04:26:09.9248202Z /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9263581Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9323554Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T04:26:09.9354024Z /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9366157Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config
+2026-11-29T04:26:09.9420865Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T04:26:09.9840099Z Removing credentials config '/home/runner/work/_temp/git-credentials-1971c4d2-b6eb-4249-bb14-5b50d098b7d8.config'
+2026-11-29T04:26:10.0052756Z Cleaning up orphan processes

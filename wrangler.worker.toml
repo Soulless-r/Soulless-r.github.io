@@ -1,0 +1,14 @@
+# 只在本地验证 Worker 打包产物时用（线上部署走 scripts/build-worker.mjs + MCP 上传）
+name = "yaoran-api"
+main = "dist-worker/worker.mjs"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yaoran"
+database_id = "f307a008-184b-4938-a81b-f1275387d4f7"
+
+[vars]
+GITHUB_REPO = "Soulless-r/Soulless-r.github.io"
+GITHUB_BRANCH = "main"
+COOKIE_SAMESITE = "Lax"

@@ -1,0 +1,26 @@
+{
+  "main_module": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "bindings": [
+    {
+      "type": "d1",
+      "name": "DB",
+      "id": "f307a008-184b-4938-a81b-f1275387d4f7"
+    },
+    {
+      "type": "plain_text",
+      "name": "GITHUB_REPO",
+      "text": "Soulless-r/Soulless-r.github.io"
+    },
+    {
+      "type": "plain_text",
+      "name": "GITHUB_BRANCH",
+      "text": "main"
+    },
+    {
+      "type": "plain_text",
+      "name": "COOKIE_SAMESITE",
+      "text": "None"
+    }
+  ]
+}
