@@ -2075,6 +2075,7 @@ html.bar-on main{ padding-top:56px; }
 }
 .mcard-sub{ margin:0; font-size:.88rem; color:var(--ink-3); }
 .mcard-act{ display:flex; flex-wrap:wrap; gap:8px; }
+.mcard-act .btn[disabled]{ opacity:.5; cursor:default; }
 
 html[data-theme="light"] .nowbar{ background:rgba(250,248,244,.9); box-shadow:0 10px 26px rgba(21,19,15,.12); }
 html[data-theme="light"] .nb-btn:hover{ background:rgba(21,19,15,.06); }

@@ -220,7 +220,10 @@
     }
     cardPlay.textContent = audio.paused ? "播放" : "暂停";
   }
-  if (cardPlay) cardPlay.addEventListener("click", function () { toggle(); });
+  if (cardPlay) {
+    cardPlay.disabled = false;
+    cardPlay.addEventListener("click", function () { toggle(); });
+  }
 
   if (state) {
     elTrack.textContent = label(state);
