@@ -236,6 +236,36 @@ const posts = files
   .filter((p) => !p.draft)
   .sort((a, b) => (a.date < b.date ? 1 : -1));
 
+/* ---------- 读取说说 ---------- */
+const MOMENTS_SRC = path.join(ROOT, "content", "moments");
+const plainText = (md) =>
+  String(md)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#>*_\x60~\-|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const moments = (fs.existsSync(MOMENTS_SRC) ? fs.readdirSync(MOMENTS_SRC).filter((x) => x.endsWith(".md")) : [])
+  .map((file) => {
+    const parsed = parseFrontmatter(read(path.join(MOMENTS_SRC, file)));
+    const stamp = String(parsed.data.date || file.replace(/\.md$/, "")).trim();
+    const text = parsed.body.trim();
+    return {
+      slug: file.replace(/\.md$/, ""),
+      date: stamp.slice(0, 10),
+      time: (stamp.slice(11, 16) || "00:00").trim(),
+      tags: Array.isArray(parsed.data.tags) ? parsed.data.tags : parsed.data.tags ? [parsed.data.tags] : [],
+      text: text,
+      plain: plainText(text),
+      html: renderMarkdown(text).html,
+    };
+  })
+  .filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(m.date))
+  .sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1));
+
 /* ---------- 读取项目 ---------- */
 const projects = (fs.existsSync(PROJECTS_SRC) ? fs.readdirSync(PROJECTS_SRC).filter((f) => f.endsWith(".md")) : [])
   .map((file) => {
@@ -353,7 +383,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -417,6 +447,7 @@ function page(opts) {
     nav + "\n" + opts.body + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
+    '<script src="' + site.base + 'assets/js/search.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"
   );
@@ -574,6 +605,103 @@ write(
     body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">照片还在挑，过两天放上来。</p>' })),
   })
 );
+
+/* 说说 */
+const sayHtml = moments
+  .map(
+    (m) =>
+      '<li class="say" id="m-' + esc(m.slug) + '">' +
+      '<div class="say-rail"><time datetime="' + esc(m.date + "T" + m.time) + '">' + fmtDate(m.date) + "</time>" +
+      '<span class="say-time">' + esc(m.time) + "</span></div>" +
+      '<div class="say-card glass">' + m.html +
+      (m.tags.length
+        ? '<div class="chips chips--sm say-tags">' + m.tags.map((t) => '<span class="chip">#' + esc(t) + "</span>").join("") + "</div>"
+        : "") +
+      "</div></li>"
+  )
+  .join("\n");
+
+write(
+  path.join(ROOT, "moments.html"),
+  page({
+    key: "moments",
+    title: "说说 · " + site.name,
+    desc: "幺然的碎片记录，想到什么写什么。共 " + moments.length + " 条。",
+    canonical: site.url + "/moments.html",
+    body: sub(
+      pageSrc("moments.html"),
+      Object.assign({}, common, {
+        SAYS: sayHtml || '<li class="say say--empty"><div class="say-card glass">还没有说说。</div></li>',
+        SAY_COUNT: String(moments.length),
+      })
+    ),
+  })
+);
+
+/* 时间轴：文章和说说混排，按年分组 */
+const events = posts
+  .map((p) => ({ date: p.date, kind: "文章", title: p.title, url: p.url }))
+  .concat(
+    moments.map((m) => ({
+      date: m.date,
+      kind: "说说",
+      title: m.plain.slice(0, 48) || "说说",
+      url: site.base + "moments.html#m-" + m.slug,
+    }))
+  )
+  .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+const riverYears = new Map();
+events.forEach((e) => {
+  const y = e.date.slice(0, 4);
+  if (!riverYears.has(y)) riverYears.set(y, []);
+  riverYears.get(y).push(e);
+});
+
+const riverHtml = Array.from(riverYears.entries())
+  .map(
+    (entry) =>
+      '<li class="river-year">' +
+      '<h2 class="river-label">' + entry[0] + "<span>" + entry[1].length + " 条</span></h2>" +
+      '<ol class="river-items">' +
+      entry[1]
+        .map(
+          (e) =>
+            '<li class="river-item"><a href="' + e.url + '">' +
+            '<span class="ri-date">' + esc(e.date.slice(5).replace("-", ".")) + "</span>" +
+            '<span class="ri-kind ri-kind--' + (e.kind === "文章" ? "post" : "say") + '">' + e.kind + "</span>" +
+            '<span class="ri-title">' + esc(e.title) + "</span></a></li>"
+        )
+        .join("\n") +
+      "</ol></li>"
+  )
+  .join("\n");
+
+write(
+  path.join(ROOT, "timeline.html"),
+  page({
+    key: "timeline",
+    title: "时间轴 · " + site.name,
+    desc: "把写过的东西按年份串起来：文章与说说，共 " + events.length + " 条。",
+    canonical: site.url + "/timeline.html",
+    body: sub(pageSrc("timeline.html"), Object.assign({}, common, { RIVER: riverHtml || '<li class="river-year"><p class="empty">还什么都没有。</p></li>' })),
+  })
+);
+
+/* 搜索索引：纯前端过滤，不需要后端 */
+const searchIndex = posts
+  .map((p) => ({ t: p.title, u: p.url, k: "文章", d: p.date, g: p.tags.join(" "), s: p.summary || plainText(p.html).slice(0, 110) }))
+  .concat(
+    moments.map((m) => ({
+      t: m.plain.slice(0, 26) || "说说",
+      u: site.base + "moments.html#m-" + m.slug,
+      k: "说说",
+      d: m.date,
+      g: m.tags.join(" "),
+      s: m.plain.length > 26 ? "…" + m.plain.slice(26, 130) : m.date + (m.tags.length ? " · #" + m.tags.join(" #") : ""),
+    }))
+  );
+write(path.join(ROOT, "search.json"), JSON.stringify(searchIndex));
 
 /* 留言板 */
 const turnstile = site.turnstileSiteKey
