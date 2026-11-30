@@ -20,6 +20,7 @@ const ORDER = [
   "api/admin/comments.js",
   "api/admin/gallery.js",
   "api/admin/login.js",
+  "api/admin/moments.js",
   "api/admin/posts.js",
 ];
 
@@ -30,6 +31,7 @@ const ROUTES = {
   "/api/admin/comments": "api/admin/comments.js",
   "/api/admin/gallery": "api/admin/gallery.js",
   "/api/admin/login": "api/admin/login.js",
+  "/api/admin/moments": "api/admin/moments.js",
   "/api/admin/posts": "api/admin/posts.js",
 };
 

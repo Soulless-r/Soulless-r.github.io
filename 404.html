@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" class="no-js">
 <head>
-<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>页面不存在 · 幺然</title>
 <meta name="description" content="这个地址没有内容。">
@@ -23,7 +23,7 @@
 <meta property="og:image" content="/assets/img/logo-hero.svg">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="/assets/css/main.css?v=704f6144">
+<link rel="stylesheet" href="/assets/css/main.css?v=999ed9c9">
 
 </head>
 <body>
@@ -47,9 +47,14 @@
     <a href="/moments.html" data-nav="moments">说说</a>
     <a href="/gallery.html" data-nav="gallery">相册</a>
     <a href="/timeline.html" data-nav="timeline">时间轴</a>
+    <a href="/friends.html" data-nav="friends">友链</a>
     <a href="/board.html" data-nav="board">留言</a>
     <a href="/about.html" data-nav="about">关于</a>
   </nav>
+  <button class="nav-theme" id="theme-toggle" type="button" aria-label="切换到亮色主题" aria-pressed="false">
+    <svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+  </button>
   <button class="nav-search" id="search-open" type="button" aria-label="搜索站内内容（快捷键 斜杠 或 Command K）">
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"></circle><path d="M15.2 15.2 20 20"></path></svg>
   </button>
@@ -86,6 +91,9 @@
           <a href="/blog.html">文章</a>
           <a href="/projects.html">项目</a>
           <a href="/gallery.html">相册</a>
+          <a href="/moments.html">说说</a>
+          <a href="/timeline.html">时间轴</a>
+          <a href="/friends.html">友链</a>
           <a href="/board.html">留言</a>
           <a href="/about.html">关于</a>
         </div>
@@ -109,7 +117,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/main.js?v=704f6144" defer></script>
-<script src="/assets/js/search.js?v=704f6144" defer></script>
+<script src="/assets/js/main.js?v=999ed9c9" defer></script>
+<script src="/assets/js/search.js?v=999ed9c9" defer></script>
+<script src="/assets/js/theme.js?v=999ed9c9" defer></script>
 </body>
 </html>

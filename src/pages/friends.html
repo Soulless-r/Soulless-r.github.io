@@ -1,0 +1,24 @@
+<main id="main">
+  <div class="container">
+    <header class="page-head" data-reveal>
+      <p class="eyebrow"><i></i>友链</p>
+      <h1>一些别的站</h1>
+      <p class="lede">别人的地方。共 {{FRIEND_COUNT}} 个，偶尔来逛逛。</p>
+    </header>
+
+    <ul class="friends" data-reveal>
+      {{FRIENDS}}
+    </ul>
+
+    <div class="friend-note glass" data-reveal>
+      <h2>想换链接？</h2>
+      <p>把下面这张卡放到你的站上，然后写信告诉我地址就行。</p>
+      <dl class="friend-card">
+        <div><dt>名字</dt><dd>{{SITE_NAME}}</dd></div>
+        <div><dt>地址</dt><dd class="mono">{{MY_URL}}</dd></div>
+        <div><dt>一句话</dt><dd>{{MY_DESC}}</dd></div>
+      </dl>
+      <a class="btn btn--ghost" href="mailto:{{EMAIL}}">写信给我</a>
+    </div>
+  </div>
+</main>

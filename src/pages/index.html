@@ -21,6 +21,20 @@
     </div>
   </section>
 
+  <section class="section section--tight say-strip" aria-labelledby="recent-says" {{SAY_HIDDEN}}>
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="titles">
+          <h2 id="recent-says">最近说说</h2>
+        </div>
+        <a class="back-link" href="{{BASE}}moments.html">全部说说 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <ol class="say-mini" data-reveal>
+        {{SAY_STRIP}}
+      </ol>
+    </div>
+  </section>
+
   <section class="section section--tight" aria-labelledby="writing">
     <div class="container">
       <div class="section-head" data-reveal>

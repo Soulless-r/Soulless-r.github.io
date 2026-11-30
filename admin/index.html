@@ -111,6 +111,7 @@
       <button class="tab" role="tab" aria-selected="false" data-tab="write">写文章</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="gallery">相册</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="posts">文章管理</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="moments">说说</button>
     </div>
 
     <section class="panel is-on" id="panel-comments">
@@ -160,6 +161,41 @@
             <label class="muted"><input type="checkbox" id="p-overwrite"> 覆盖同名文件</label>
             <p class="muted">提交后会自动重新构建，约 1 分钟上线。</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-moments">
+      <div class="card glass">
+        <div class="row">
+          <div class="row row--2">
+            <div class="field">
+              <label for="s-when">时间</label>
+              <input id="s-when" type="text" placeholder="留空就是现在，格式 2026-12-01 21:30">
+            </div>
+            <div class="field">
+              <label for="s-tags">标签（可选）</label>
+              <input id="s-tags" maxlength="80" placeholder="随手, 站点">
+            </div>
+          </div>
+          <div class="field">
+            <label for="s-body">正文</label>
+            <textarea id="s-body" class="code" placeholder="想到什么写什么，支持 Markdown。"></textarea>
+          </div>
+          <div class="form-foot">
+            <button class="btn btn--solid" id="s-send" type="button">发这条说说</button>
+            <p class="muted">提交后自动重新构建，约 1 分钟出现在「说说」和时间轴上。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass" style="margin-top:18px">
+        <div class="row">
+          <div class="listhead">
+            <h3>最近的说说</h3>
+            <p class="muted" id="s-total">读取中…</p>
+          </div>
+          <div id="s-list"><p class="muted">读取中…</p></div>
         </div>
       </div>
     </section>
@@ -370,12 +406,13 @@
     document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.setAttribute("aria-selected", String(t.dataset.tab === name));
     });
-    ["comments", "write", "gallery", "posts"].forEach(function (k) {
+    ["comments", "write", "gallery", "posts", "moments"].forEach(function (k) {
       var panel = $("#panel-" + k);
       if (panel) panel.classList.toggle("is-on", k === name);
     });
     if (name === "gallery") loadGallery();
     if (name === "posts") loadPosts();
+    if (name === "moments") loadMoments();
   }
 
   var posts = [];
@@ -516,6 +553,112 @@
       if ($("#panel-posts").classList.contains("is-on")) loadPosts();
     }).catch(function (e) { toast(e.message, "bad"); btn.disabled = false; });
   }
+
+
+  var moments = [];
+
+  function sayRow(m, i) {
+    var wrap = document.createElement("div");
+    wrap.className = "cmt";
+
+    var main = document.createElement("div");
+    main.className = "gal-main";
+
+    var when = document.createElement("b");
+    when.className = "cmt-name gal-name";
+    when.textContent = (m.date || "没写时间") + ((m.tags || []).length ? " · #" + m.tags.join(" #") : "");
+
+    var text = document.createElement("p");
+    text.className = "muted";
+    text.textContent = (m.body || "").replace(/\s+/g, " ").slice(0, 100);
+
+    main.appendChild(when);
+    main.appendChild(text);
+
+    var acts = document.createElement("div");
+    acts.className = "gal-edit";
+    acts.appendChild(mini("删除", "no", function () { removeMoment(i); }));
+
+    var line = document.createElement("div");
+    line.className = "gal-row";
+    line.appendChild(main);
+    line.appendChild(acts);
+    wrap.appendChild(line);
+    return wrap;
+  }
+
+  function renderMoments() {
+    var list = $("#s-list");
+    list.textContent = "";
+    if (!moments.length) {
+      var p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = "还没有说说。";
+      list.appendChild(p);
+      return;
+    }
+    moments.forEach(function (m, i) { list.appendChild(sayRow(m, i)); });
+  }
+
+  function loadMoments() {
+    var list = $("#s-list");
+    list.innerHTML = '<p class="muted">读取中…</p>';
+    $("#s-total").textContent = "读取中…";
+    api("/api/admin/moments").then(function (d) {
+      moments = d.moments || [];
+      $("#s-total").textContent = "共 " + (d.total || 0) + " 条";
+      renderMoments();
+    }).catch(function (e) {
+      $("#s-total").textContent = "读不出来";
+      list.textContent = "";
+      var warn = document.createElement("p");
+      warn.className = "muted";
+      warn.textContent = e.message;
+      list.appendChild(warn);
+    });
+  }
+
+  function removeMoment(i) {
+    var m = moments[i];
+    if (!m) return;
+    if (!confirm("删掉这条说说？仓库里的 md 会一起删除。")) return;
+    api("/api/admin/moments", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "delete", slug: m.slug }),
+      timeoutMs: 30000
+    }).then(function (d) {
+      toast("已删除，commit " + (d.commit || ""), "good");
+      loadMoments();
+    }).catch(function (e) { toast(e.message, "bad"); });
+  }
+
+  function sendMoment() {
+    var body = $("#s-body").value;
+    if (!body.trim()) { toast("写点什么再发", "bad"); return; }
+    var btn = $("#s-send");
+    btn.disabled = true;
+    toast("提交中…");
+    api("/api/admin/moments", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        date: $("#s-when").value.trim(),
+        tags: $("#s-tags").value,
+        body: body
+      }),
+      timeoutMs: 30000
+    }).then(function (d) {
+      toast("已发出，commit " + (d.commit || "") + "，等自动构建", "good");
+      btn.disabled = false;
+      $("#s-body").value = "";
+      $("#s-when").value = "";
+      $("#s-tags").value = "";
+      loadMoments();
+    }).catch(function (e) { toast(e.message, "bad"); btn.disabled = false; });
+  }
+
+  $("#s-send").addEventListener("click", sendMoment);
 
   function syncNewCat() {
     var isNew = $("#g-cat").value === "__new";

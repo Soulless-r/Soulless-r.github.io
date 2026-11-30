@@ -383,7 +383,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -437,7 +437,9 @@ function page(opts) {
     X: esc(site.links.x),
   });
   return (
-    '<!doctype html>\n<html lang="zh-CN" class="no-js">\n<head>\n' + head + "\n</head>\n<body>\n" +
+    '<!doctype html>\n<html lang="zh-CN" class="no-js">\n<head>\n' +
+    '<script>(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>' +
+    head + "\n</head>\n<body>\n" +
     '<a class="skip" href="#main">跳到正文</a>\n' +
     '<div class="aurora" aria-hidden="true"></div>\n' +
     '<div class="grain" aria-hidden="true"></div>\n' +
@@ -448,6 +450,7 @@ function page(opts) {
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     '<script src="' + site.base + 'assets/js/search.js?v=' + ASSET_VER + '" defer></script>\n' +
+    '<script src="' + site.base + 'assets/js/theme.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"
   );
@@ -466,6 +469,16 @@ const common = {
 
 /* 首页 */
 const featuredHtml = posts.slice(0, 3).map((p, idx) => postRow(p, idx, true)).join("\n");
+
+const sayStrip = moments
+  .slice(0, 3)
+  .map(
+    (m) =>
+      '<li class="say-mini-item"><a href="' + site.base + "moments.html#m-" + esc(m.slug) + '">' +
+      '<span class="sm-date">' + esc(m.date.slice(5).replace("-", ".")) + " " + esc(m.time) + "</span>" +
+      '<span class="sm-text">' + esc(m.plain.slice(0, 72)) + "</span></a></li>"
+  )
+  .join("\n");
 write(
   path.join(ROOT, "index.html"),
   page({
@@ -474,7 +487,14 @@ write(
     desc: site.description,
     canonical: site.url + "/",
     preload: '<link rel="preload" as="image" href="' + site.base + 'assets/img/logo-hero.svg">',
-    body: sub(pageSrc("index.html"), Object.assign({}, common, { FEATURED: featuredHtml })),
+    body: sub(
+      pageSrc("index.html"),
+      Object.assign({}, common, {
+        FEATURED: featuredHtml,
+        SAY_STRIP: sayStrip,
+        SAY_HIDDEN: moments.length ? "" : "hidden",
+      })
+    ),
   })
 );
 
@@ -733,6 +753,45 @@ write(
   })
 );
 
+/* ---------- 友链 ---------- */
+const LINKS_SRC = path.join(ROOT, "content", "links.md");
+const LINK_RE = /^\s*[-*]\s*\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*(?:[—–-]{1,2}\s*)?(.*)$/;
+const friendLinks = (fs.existsSync(LINKS_SRC) ? fs.readFileSync(LINKS_SRC, "utf8").split(/\r?\n/) : [])
+  .map((line) => {
+    const m = line.match(LINK_RE);
+    return m ? { name: m[1].trim(), url: m[2].trim(), desc: (m[3] || "").trim() } : null;
+  })
+  .filter(Boolean);
+
+const friendCards = friendLinks
+  .map(
+    (l) =>
+      '<li><a class="friend glass" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+      '<span class="fl-name">' + esc(l.name) + "</span>" +
+      (l.desc ? '<span class="fl-desc">' + esc(l.desc) + "</span>" : "") +
+      '<span class="fl-host mono">' + esc(l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</span></a></li>"
+  )
+  .join("\n");
+
+write(
+  path.join(ROOT, "friends.html"),
+  page({
+    key: "friends",
+    title: "友链 · " + site.name,
+    desc: "幺然的友链与灵感来源，共 " + friendLinks.length + " 个。",
+    canonical: site.url + "/friends.html",
+    body: sub(
+      pageSrc("friends.html"),
+      Object.assign({}, common, {
+        FRIENDS: friendCards || '<li class="friends-empty">还没有别人的站，先空着。</li>',
+        FRIEND_COUNT: String(friendLinks.length),
+        MY_URL: esc(site.url),
+        MY_DESC: esc(site.description),
+      })
+    ),
+  })
+);
+
 /* ---------- 文章页 ---------- */
 const postTpl = read(path.join(SRC, "post.html"));
 posts.forEach((post, idx) => {
@@ -752,6 +811,28 @@ posts.forEach((post, idx) => {
         '</span><span class="t">' + esc(p.title) + "</span></a>"
       : "<span></span>";
 
+  const related = posts
+    .filter((p) => p.slug !== post.slug)
+    .map((p) => ({ p, score: p.tags.filter((t) => post.tags.indexOf(t) >= 0).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || (a.p.date < b.p.date ? 1 : -1))
+    .slice(0, 3);
+
+  const relatedHtml = related.length
+    ? '<aside class="related" aria-labelledby="related-h"><h2 id="related-h">相关文章</h2><div class="related-list">' +
+      related
+        .map(
+          (x) =>
+            '<a class="related-card glass" href="' + x.p.url + '">' +
+            '<span class="rc-date">' + fmtDate(x.p.date) + "</span>" +
+            '<span class="rc-title">' + esc(x.p.title) + "</span>" +
+            (x.p.summary ? '<span class="rc-sum">' + esc(x.p.summary) + "</span>" : "") +
+            "</a>"
+        )
+        .join("") +
+      "</div></aside>"
+    : "";
+
   const body = sub(postTpl, {
     BASE: site.base,
     TITLE: esc(post.title),
@@ -765,6 +846,7 @@ posts.forEach((post, idx) => {
     CONTENT: post.html,
     PREV: navLink(prev, "上一篇", "prev"),
     NEXT: navLink(next, "下一篇", "next"),
+    RELATED: relatedHtml,
     YEAR: String(yearNow),
   });
 
