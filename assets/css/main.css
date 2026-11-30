@@ -2001,6 +2001,8 @@ html[data-theme="light"] .post-lead{ border-color:rgba(21,19,15,.10); }
   box-shadow:0 10px 30px rgba(0,0,0,.34);
 }
 .nowbar[hidden]{ display:none; }
+main{ transition:padding-top .28s var(--ease); }
+html.bar-on main{ padding-top:56px; }
 .nb-wave{ flex:0 0 auto; width:6px; height:6px; border-radius:1px; background:var(--accent); }
 .nowbar.is-playing .nb-wave{ animation:nbPulse 1.1s ease-in-out infinite; }
 @keyframes nbPulse{
@@ -2088,5 +2090,6 @@ html[data-theme="light"] .mcard-disc{ border-color:rgba(21,19,15,.3); }
 }
 @media (prefers-reduced-motion: reduce){
   .nowbar.is-playing .nb-wave{ animation:none; }
+  main{ transition:none; }
 }
 

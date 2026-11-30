@@ -603,7 +603,7 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 - **分类横滑**（`.filters`）：flex-wrap:nowrap + overflow-x:auto + scroll-snap-type:x proximity，隐藏滚动条；≤820px 时左右各负一个 `--gut` 出血到屏幕边，并加了一层 `mask-image` 渐隐，避免两行挤在一起。筛选逻辑没动，仍是 `gallery.js` 给 `.gal-item` 设 `hidden`。
 - **首页杂志化**：`.magazine` 两列（`1.3fr` 写 / `1fr` 照），左列是「最近在写」+ 头条卡 `.post-lead`（build.mjs 的 `postLead()` 渲染第一篇，其余进 `.featured-rest` 的行式列表），右列是「最近拍的」3×2 方形缩略图；≤900px 变单列；没有照片时 `.magazine:has(.mag-side[hidden])` 收成单列，不留半截空格。
 - **迷你播放器**（`assets/js/player.js`，由 `build.mjs` 的 `page()` 注入到每一页，标记是 `#nowbar`）：
-  - 顶部歌词条默认隐藏，点播放才出现；显示当前歌词行（`250ms` 一 tick）、曲名 · 歌手，右侧上一首 / 暂停 / 下一首 / 停止。停止会清掉 src 并隐藏整条。
+  - 顶部歌词条默认隐藏，点播放才出现（出现时给 `html` 加 `bar-on`，把 `main` 的 `padding-top` 推到 56px，内容随之下移、不和歌词条压在一起；关闭时收回）；显示当前歌词行（`250ms` 一 tick）、曲名 · 歌手，右侧上一首 / 暂停 / 下一首 / 停止。停止会清掉 src 并隐藏整条。
   - 不在音乐页时自己建一个隐藏的 `<audio>`，按需 `GET /api/music?action=url|lyric|playlist`；**在音乐页直接退出**（那一页有完整播放器），避免两个播放器打架。
   - 上一首 / 下一首依赖 `action=playlist`（不传 `id` 时用 Worker 的 `MUSIC_PLAYLIST`）。
   - 首页音乐卡（`src/pages/index.html` 的 `.mcard`）：显示上次听到的曲名 / 封面（`localStorage.music-now`），点「播放」就在本页开始播；`music.js` 播放时会把 `music-now = {id,name,artist,cover}` 写进去，两处共用同一份状态。

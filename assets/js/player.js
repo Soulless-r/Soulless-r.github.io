@@ -57,6 +57,11 @@
     return t.name + (t.artist ? " · " + t.artist : "");
   }
 
+  function showBar(on) {
+    bar.hidden = !on;
+    document.documentElement.classList.toggle("bar-on", on);
+  }
+
   function setPlaying(on) {
     bar.classList.toggle("is-playing", on);
     btnPlay.setAttribute("aria-label", on ? "暂停" : "播放");
@@ -125,7 +130,7 @@
   function play(track) {
     if (!track || busy) return Promise.resolve();
     busy = true;
-    bar.hidden = false;
+    showBar(true);
     elTrack.textContent = label(track);
     elLyric.textContent = "连接音乐云端…";
     return get({ action: "url", id: track.id }).then(function (d) {
@@ -154,7 +159,7 @@
       var j = i < 0 ? (delta > 0 ? 0 : list.length - 1) : (i + delta + list.length) % list.length;
       return play(list[j]);
     }).catch(function (err) {
-      bar.hidden = false;
+      showBar(true);
       elLyric.textContent = (err && err.message) || "拿不到歌单";
     });
   }
@@ -163,7 +168,7 @@
     if (!audio.src) {
       if (state) return play(state);
       return loadPlaylist().then(function (list) { return play(list[0]); }).catch(function (err) {
-        bar.hidden = false;
+        showBar(true);
         elLyric.textContent = (err && err.message) || "拿不到歌单";
       });
     }
@@ -173,7 +178,7 @@
   }
 
   audio.addEventListener("play", function () {
-    bar.hidden = false;
+    showBar(true);
     setPlaying(true);
     startTimer();
     paintCard();
@@ -192,7 +197,7 @@
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
-    bar.hidden = true;
+    showBar(false);
     stopTimer();
     lrc = [];
   });
