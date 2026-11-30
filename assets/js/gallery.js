@@ -67,8 +67,24 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  // 动图：第一次点先把 GIF 装进卡片（自己播），再点才开灯箱
+  function playGif(el) {
+    var card = el.querySelector(".gal-gifcard");
+    var im = document.createElement("img");
+    im.src = el.getAttribute("data-full");
+    im.alt = el.getAttribute("data-caption") || "";
+    im.decoding = "async";
+    if (card) card.parentNode.replaceChild(im, card);
+    else el.insertBefore(im, el.firstChild);
+    el.classList.add("is-playing");
+  }
+
   items.forEach(function (el) {
     el.addEventListener("click", function () {
+      if (el.getAttribute("data-kind") === "gif" && !el.querySelector("img")) {
+        playGif(el);
+        return;
+      }
       refreshShown();
       open(shown.indexOf(el));
     });

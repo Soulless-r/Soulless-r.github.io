@@ -542,10 +542,13 @@ const galleryItems = gallery
   .map(function (g, i) {
     const media = g.kind === "video"
       ? '<video src="' + esc(g.src) + '#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video><span class="gal-play" aria-hidden="true"></span>'
+      : g.kind === "gif"
+      // 动图不给自动播：先给一张写着「动图」的卡，点一下才把 GIF 装进来（有些系统/省电模式会冻住自动播放的 GIF）
+      ? '<span class="gal-gifcard" aria-hidden="true"><span class="gal-gifplay">动图</span></span>'
       : '<img src="' + esc(g.thumb) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">';
     return '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) +
       '" data-kind="' + g.kind + '" data-full="' + esc(g.src) + '" data-caption="' + esc(g.caption) +
-      '" aria-label="' + (g.kind === "video" ? "播放：" : g.kind === "gif" ? "动图：" : "放大查看：") + esc(g.caption || g.name) + '">' +
+      '" aria-label="' + (g.kind === "video" ? "播放：" : g.kind === "gif" ? "点一下播放动图：" : "放大查看：") + esc(g.caption || g.name) + '">' +
       media + (g.caption ? '<span class="gal-cap">' + esc(g.caption) + "</span>" : "") + "</button>";
   })
   .join("\n");

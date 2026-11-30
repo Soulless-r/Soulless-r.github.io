@@ -110,6 +110,7 @@
       <button class="tab" role="tab" aria-selected="true" data-tab="comments">留言审核</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="write">写文章</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="gallery">相册</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="posts">文章管理</button>
     </div>
 
     <section class="panel is-on" id="panel-comments">
@@ -199,6 +200,17 @@
         </div>
         <div class="stat" id="g-total">读取中…</div>
         <div id="g-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-posts">
+      <div class="card glass">
+        <div class="stat" id="a-total">读取中…</div>
+        <div class="field field--sub" id="a-editing-wrap">
+          <p class="muted" id="a-editing">正在编辑：</p>
+          <button class="mini" type="button" id="a-cancel">退出编辑</button>
+        </div>
+        <div id="a-list"><p class="muted">读取中…</p></div>
       </div>
     </section>
   </div>
@@ -352,6 +364,126 @@
       });
   }
 
+  function selectTab(name) {
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
+      t.setAttribute("aria-selected", String(t.dataset.tab === name));
+    });
+    ["comments", "write", "gallery", "posts"].forEach(function (k) {
+      var panel = $("#panel-" + k);
+      if (panel) panel.classList.toggle("is-on", k === name);
+    });
+    if (name === "gallery") loadGallery();
+    if (name === "posts") loadPosts();
+  }
+
+  var posts = [];
+  var editing = null;
+
+  function loadPosts() {
+    var list = $("#a-list");
+    list.innerHTML = '<p class="muted">读取中…</p>';
+    $("#a-total").textContent = "读取中…";
+    api("/api/admin/posts").then(function (d) {
+      posts = d.posts || [];
+      $("#a-total").textContent = "共 " + posts.length + " 篇";
+      renderPosts();
+    }).catch(function (e) {
+      $("#a-total").textContent = "读不出来";
+      list.textContent = "";
+      var warn = document.createElement("p");
+      warn.className = "muted";
+      warn.textContent = e.message;
+      list.appendChild(warn);
+    });
+  }
+
+  function postRow(p, i) {
+    var wrap = document.createElement("div");
+    wrap.className = "cmt";
+
+    var main = document.createElement("div");
+    main.className = "gal-main";
+
+    var name = document.createElement("b");
+    name.className = "cmt-name gal-name";
+    name.textContent = p.title;
+
+    var meta = document.createElement("p");
+    meta.className = "muted";
+    meta.textContent = (p.date || "没写日期") + " · " + p.slug + " · " + humanSize(p.size) + (p.summary ? " · " + p.summary : "");
+
+    main.appendChild(name);
+    main.appendChild(meta);
+
+    var acts = document.createElement("div");
+    acts.className = "gal-edit";
+    acts.appendChild(mini("编辑", "ok", function () { startEdit(i); }));
+    acts.appendChild(mini("删除", "no", function () { removePost(i); }));
+
+    var line = document.createElement("div");
+    line.className = "gal-row";
+    line.appendChild(main);
+    line.appendChild(acts);
+    wrap.appendChild(line);
+    return wrap;
+  }
+
+  function renderPosts() {
+    var list = $("#a-list");
+    list.textContent = "";
+    if (!posts.length) {
+      var p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = "还没有文章。";
+      list.appendChild(p);
+      return;
+    }
+    posts.forEach(function (p, i) { list.appendChild(postRow(p, i)); });
+  }
+
+  function startEdit(i) {
+    var p = posts[i];
+    if (!p) return;
+    editing = p.slug;
+    $("#p-title").value = p.title;
+    $("#p-slug").value = p.slug;
+    $("#p-slug").readOnly = true;
+    $("#p-date").value = p.date || new Date().toISOString().slice(0, 10);
+    $("#p-summary").value = p.summary || "";
+    $("#p-tags").value = (p.tags || []).join(", ");
+    $("#p-body").value = p.body || "";
+    $("#p-overwrite").checked = true;
+    $("#publish").textContent = "保存修改";
+    $("#a-editing").textContent = "正在编辑：" + p.title;
+    $("#a-editing-wrap").classList.add("is-on");
+    selectTab("write");
+    toast("已载入《" + p.title + "》", "good");
+  }
+
+  function stopEdit() {
+    editing = null;
+    $("#p-slug").readOnly = false;
+    $("#publish").textContent = "提交到 GitHub";
+    $("#p-overwrite").checked = false;
+    $("#a-editing-wrap").classList.remove("is-on");
+  }
+
+  function removePost(i) {
+    var p = posts[i];
+    if (!p) return;
+    if (!confirm("删掉《" + p.title + "》？仓库里的 md 会一起删除，构建后页面也没了。")) return;
+    api("/api/admin/posts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "delete", slug: p.slug }),
+      timeoutMs: 30000
+    }).then(function (d) {
+      toast("已删除，commit " + (d.commit || ""), "good");
+      if (editing === p.slug) stopEdit();
+      loadPosts();
+    }).catch(function (e) { toast(e.message, "bad"); });
+  }
+
   function publish() {
     var payload = {
       title: $("#p-title").value.trim(),
@@ -360,7 +492,7 @@
       summary: $("#p-summary").value.trim(),
       tags: $("#p-tags").value,
       body: $("#p-body").value,
-      overwrite: $("#p-overwrite").checked
+      overwrite: $("#p-overwrite").checked || !!editing
     };
     if (!payload.title || !payload.slug || !payload.body.trim()) {
       toast("标题、文件名、正文都要填", "bad");
@@ -374,8 +506,10 @@
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload)
     }).then(function (d) {
-      toast("已提交 commit " + (d.commit || "") + "，等自动构建", "good");
+      toast((editing ? "已保存" : "已提交") + " commit " + (d.commit || "") + "，等自动构建", "good");
       btn.disabled = false;
+      stopEdit();
+      if ($("#panel-posts").classList.contains("is-on")) loadPosts();
     }).catch(function (e) { toast(e.message, "bad"); btn.disabled = false; });
   }
 
@@ -606,10 +740,7 @@
       document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
         t.setAttribute("aria-selected", String(t === tab));
       });
-      $("#panel-comments").classList.toggle("is-on", tab.dataset.tab === "comments");
-      $("#panel-write").classList.toggle("is-on", tab.dataset.tab === "write");
-      $("#panel-gallery").classList.toggle("is-on", tab.dataset.tab === "gallery");
-      if (tab.dataset.tab === "gallery") loadGallery();
+      selectTab(tab.dataset.tab);
       return;
     }
     if (tab.dataset.status) {
@@ -625,6 +756,10 @@
   $("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
   $("#logout").addEventListener("click", logout);
   $("#publish").addEventListener("click", publish);
+  $("#a-cancel").addEventListener("click", function () {
+    stopEdit();
+    selectTab("posts");
+  });
   $("#g-upload").addEventListener("click", upload);
   $("#g-filter").addEventListener("change", renderGallery);
   $("#g-cat").addEventListener("change", function () {
