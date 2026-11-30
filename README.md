@@ -610,3 +610,44 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 - 验证：10 个页面 ×（暗/亮）×（1440/390）横向溢出 0、无 pageerror，`nowbar` 初始都是 `hidden`；用拦截的假歌单验过歌词行切换（第一句→第二句）、下一首、停止；正文页量到阅读栏 608px、字号 16.8px、行高 32.76px、`h2::before` 是 18×2 rgb(216,85,74)；相册页 390px 下分类条单行（`scrollWidth 740 > clientWidth 390`），点「猫」后可见 3 张、点「全部」回到 66 张。
 
 
+
+## 二十三、跨页连续播放、灵动岛与音乐页唱片
+
+这一版把「听歌」从音乐页的一件事，变成全站的一件事：首页卡片点播放，翻到任何一页都不断，顶部胶囊（灵动岛）常驻显示当前歌词。
+
+### 为什么是软导航（pjax）
+
+纯静态多页站想让音乐跨页不断，唯一可靠的做法是「不整页重载」：整页重载会销毁 `<audio>`，而浏览器又不允许没有用户手势的自动续播。所以引入了 `assets/js/pjax.js`：
+
+- 只抓目标页 HTML，替换 `<main id="main">` 的内容，导航、页脚、灵动岛、`<audio>` 都留在原地；
+- 只接管同源、`.html` 或 `/` 结尾的链接；`/admin`、`/api`、外链、`#`、`mailto:` 一律走普通跳转；
+- 请求带 `X-PJAX: 1` 头并校验 `content-type` 含 `text/html`，任何异常都退化成 `location.href` 整页跳转（宁可慢，不要坏）；
+- 前进/后退用 `history.pushState` + `popstate` 还原，滚动位置记在 state 里；
+- 换页后发 `pjax:load` 事件，页面脚本据此重新认领新 DOM。
+
+### 脚本分工
+
+| 文件 | 角色 |
+| --- | --- |
+| `assets/js/player.js` | 全局播放引擎，全站唯一的 `<audio id="np-audio">`，对外暴露 `window.NowPlayer` |
+| `assets/js/music.js` | 音乐页的薄 UI，所有操作转调 `NowPlayer`，不再自己建 audio |
+| `assets/js/pjax.js` | 软导航 |
+| `assets/js/main.js` | 交互层；已拆成 `boot()`，监听 `pjax:load` 重跑 reveal / 目录高亮 / 代码复制 / 标签筛选 |
+
+播放器 API（其它页面想控制播放就调这些）：`on/off/get`、`loadPlaylist/playAt/play/toggle/step/next/prev`、`setMode/cycleMode/seek/setVolume/toggleMute/stop`。当前曲目存在 `localStorage.music-now`，换页、刷新后卡片都能接着显示。
+
+### 顶部灵动岛
+
+- 结构在 `scripts/build.mjs` 的 `page()` 里生成：`#np-island` > `.is-cover`（封面或占位点）+ `.is-info`（歌词 / 曲名）+ `.is-acts`（上一首、播放暂停、下一首、停止）+ 底部 2px 进度条；
+- 不播放时 `.island` 是 `opacity:0; visibility:hidden; pointer-events:none`，播放时加 `.is-on` 弹出来；同时给 `<html>` 加 `island-on`，由 `html.island-on main{padding-top:58px}` 把正文推下去，避免胶囊压住首屏；
+- 想改胶囊宽度/位置，只动第 24 节里的 `.island`；想让它在更多页面常驻，不需要改模板——它本来就在每一页里。
+
+### 音乐页的圆形透明唱片
+
+`.mu-disc` 是半透明玻璃圆盘 + `repeating-conic-gradient` 的细密纹路（黑胶沟槽），中心 `.mu-cover` 是 54% 宽的封面；播放时整块 `animation:muSpin 26s linear infinite` 慢转，封面跟着转（像唱片标签）。
+
+坑：给 `<img>` 写了 `width`/`height` 属性时，只写 `aspect-ratio:1` 不够，必须显式 `height:auto`，否则高度会被属性值锁死（实测 125×232 的怪比例）。
+
+### 排查这类问题的方法
+
+`document.querySelector("#np-island").classList.contains("is-on")` 判断胶囊是否出现；`document.getElementById("np-audio").currentTime` 每次软导航后要继续增长才算「不断歌」；软导航是否生效看挂在 `window` 上的临时标记是否还在。

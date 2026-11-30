@@ -383,7 +383,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js", "assets/js/music.js", "assets/js/player.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js", "assets/js/music.js", "assets/js/player.js", "assets/js/pjax.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -464,17 +464,21 @@ function page(opts) {
     GITHUB: esc(site.links.github),
     X: esc(site.links.x),
   });
-  const nowbar =
-    '<div class="nowbar" id="nowbar" hidden>' +
-    '<span class="nb-wave" aria-hidden="true"></span>' +
-    '<span class="nb-lyric" id="nb-lyric">在听什么</span>' +
-    '<a class="nb-track" id="nb-track" href="' + site.base + 'music.html"></a>' +
-    '<div class="nb-acts">' +
+  const island =
+    '<div class="island" id="np-island" aria-hidden="true">' +
+    '<span class="is-cover" id="nb-cover"><img alt="" width="76" height="76" hidden></span>' +
+    '<span class="is-info">' +
+    '<span class="is-lyric" id="nb-lyric">在听什么</span>' +
+    '<span class="is-track" id="nb-track"></span>' +
+    '</span>' +
+    '<span class="is-acts">' +
     '<button class="nb-btn" type="button" id="nb-prev" aria-label="上一首">' + NB.prev + "</button>" +
     '<button class="nb-btn nb-btn--play" type="button" id="nb-play" aria-label="播放" aria-pressed="false">' + NB.play + "</button>" +
     '<button class="nb-btn" type="button" id="nb-next" aria-label="下一首">' + NB.next + "</button>" +
     '<button class="nb-btn nb-btn--x" type="button" id="nb-close" aria-label="停止播放">' + NB.close + "</button>" +
-    "</div></div>\n";
+    '</span>' +
+    '<i class="is-bar" aria-hidden="true"><span id="nb-progress"></span></i>' +
+    '</div>\n';
 
   return (
     '<!doctype html>\n<html lang="zh-CN" class="no-js">\n<head>\n' +
@@ -486,12 +490,13 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="backdrop" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
-    nav + "\n" + nowbar + opts.body + "\n" + footer + "\n" +
+    nav + "\n" + island + opts.body + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     '<script src="' + site.base + 'assets/js/search.js?v=' + ASSET_VER + '" defer></script>\n' +
     '<script src="' + site.base + 'assets/js/theme.js?v=' + ASSET_VER + '" defer></script>\n' +
-      '<script src="' + site.base + 'assets/js/player.js?v=' + ASSET_VER + '" defer></script>\n' +
+    '<script src="' + site.base + 'assets/js/pjax.js?v=' + ASSET_VER + '" defer></script>\n' +
+    '<script src="' + site.base + 'assets/js/player.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"
   );
