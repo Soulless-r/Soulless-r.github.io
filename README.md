@@ -283,7 +283,9 @@ node scripts/add-photos.mjs D:\相片\a.jpg D:\相片\b.jpg --cat 航拍 --capti
 node scripts/add-photos.mjs D:\相片\c.jpg --cat 日常 --push   # 加完顺手推上线
 ```
 
-脚本会：EXIF 转正 → 长边压到 2400px、JPEG q86 → 落到 `content/gallery/<分类>/` → 追加一行说明到 `content/gallery/captions.txt` → 重新构建。想保留原图尺寸加 `--keep`。
+脚本会：EXIF 转正 → 长边压到 2400px、JPEG q86 → 落到 `content/gallery/<分类>/`，同时出一张长边 720 的 `<名>.thumb.jpg` → 追加一行说明到 `content/gallery/captions.txt` → 重新构建。想保留原图尺寸加 `--keep`。
+
+网格用缩略图、灯箱用大图：`scripts/build.mjs` 里的 `walkImages` 会跳过 `*.thumb.*`（不当成独立照片），每张图除了包出 `<名>.svg` 还会包出 `<名>.thumb.svg`，`<img>` 指向缩略图、`data-full` 指向大图。手放进去、没有缩略图的照片不会报错，网格会退回用大图（只是首屏会重一些）。
 
 分类就是子目录名，直接建目录也认。`captions.txt` 每行格式 `分类/文件名 | 说明`。
 

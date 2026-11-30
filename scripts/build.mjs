@@ -21,9 +21,9 @@ const IMG_EXT = /\.(jpe?g|png|webp|avif)$/i;
 const GIF_EXT = /\.gif$/i;
 const VIDEO_EXT = /\.(mp4|webm)$/i;
 const MEDIA_EXT = /\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i;
+const THUMB_EXT = /\.thumb\.(jpe?g|png|webp|avif)$/i;
 
 const read = (p) => fs.readFileSync(p, "utf8");
-// 首页手写签名：内联进 HTML 才能播放笔画动画（SVG 作为 <img> 加载时是静态图）
 
 const write = (p, s) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -274,7 +274,7 @@ function walkImages(dir, base) {
     const abs = path.join(dir, e.name);
     const rel = base ? base + "/" + e.name : e.name;
     if (e.isDirectory()) out = out.concat(walkImages(abs, rel));
-    else if (MEDIA_EXT.test(e.name)) out.push(rel);
+    else if (MEDIA_EXT.test(e.name) && !THUMB_EXT.test(e.name)) out.push(rel);
   }
   return out.sort();
 }
@@ -286,18 +286,29 @@ const gallery = walkImages(GALLERY_SRC, "")
     const kind = VIDEO_EXT.test(rel) ? "video" : GIF_EXT.test(rel) ? "gif" : "photo";
     // 静态图包成 SVG（仓库只存文本）；GIF 和视频必须留原始字节，塞进 SVG 动画就不动了
     const out = kind === "photo" ? rel.replace(IMG_EXT, ".svg") : rel;
+    // 网格用缩略图（<名>.thumb.jpg 由上传/导入时生成），灯箱用大图
+    const thumbRel = rel.replace(IMG_EXT, ".thumb.jpg");
+    const hasThumb = kind === "photo" && fs.existsSync(path.join(GALLERY_SRC, thumbRel));
+    const thumbOut = hasThumb ? out.replace(/\.svg$/, ".thumb.svg") : out;
     return {
       rel: rel,
       cat: cat,
       kind: kind,
       out: out,
+      thumbRel: hasThumb ? thumbRel : rel,
+      thumbOut: thumbOut,
       name: rel.slice(slash + 1),
       src: site.base + "assets/gallery/" + out,
+      thumb: site.base + "assets/gallery/" + thumbOut,
       caption: captions.get(rel) || captions.get(rel.slice(slash + 1)) || "",
     };
   });
 
-const galleryCats = Array.from(new Set(gallery.map(function (g) { return g.cat; })));
+const CAT_ORDER = ["鹦鹉", "猫", "天空", "吃的", "校园", "设备", "出门", "截图"];
+const galleryCats = Array.from(new Set(gallery.map(function (g) { return g.cat; }))).sort(function (a, b) {
+  const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+});
 
 // 静态图包成 SVG（仓库里只存文本）；GIF / 视频原样复制
 const GALLERY_OUT = path.join(ROOT, "assets", "gallery");
@@ -314,12 +325,18 @@ function copyIfNewer(from, to) {
 gallery.forEach(function (g) {
   const from = path.join(GALLERY_SRC, g.rel);
   const to = path.join(GALLERY_OUT, g.out);
-  if (g.kind === "photo") wrapRaster(from, to, { title: g.caption || g.name });
-  else copyIfNewer(from, to);
+  if (g.kind === "photo") {
+    wrapRaster(from, to, { title: g.caption || g.name });
+    if (g.thumbOut !== g.out) wrapRaster(path.join(GALLERY_SRC, g.thumbRel), path.join(GALLERY_OUT, g.thumbOut), { title: g.caption || g.name });
+  } else copyIfNewer(from, to);
 });
 
 // 源文件删掉后，清掉 assets/gallery 下没有来源的产物，避免旧图旧视频留在线上
-const liveFiles = new Set(gallery.map(function (g) { return path.join(GALLERY_OUT, g.out); }));
+const liveFiles = new Set();
+gallery.forEach(function (g) {
+  liveFiles.add(path.join(GALLERY_OUT, g.out));
+  liveFiles.add(path.join(GALLERY_OUT, g.thumbOut));
+});
 (function sweep(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, ent.name);
@@ -525,7 +542,7 @@ const galleryItems = gallery
   .map(function (g, i) {
     const media = g.kind === "video"
       ? '<video src="' + esc(g.src) + '#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video><span class="gal-play" aria-hidden="true"></span>'
-      : '<img src="' + esc(g.src) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">';
+      : '<img src="' + esc(g.thumb) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">';
     return '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) +
       '" data-kind="' + g.kind + '" data-full="' + esc(g.src) + '" data-caption="' + esc(g.caption) +
       '" aria-label="' + (g.kind === "video" ? "播放：" : "放大查看：") + esc(g.caption || g.name) + '">' +

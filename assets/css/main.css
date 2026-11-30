@@ -1315,7 +1315,8 @@ h1, h2, h3{ letter-spacing:-.015em; }
   .project-card{ min-height:0; }
 }
 @media (max-width:520px){
-  .gallery{ columns:1; }
+  .gallery{ columns:2; column-gap:10px; }
+  .gal-item{ margin-bottom:10px; }
   .lb-prev{ left:8px; }
   .lb-next{ right:8px; }
   .lb-close{ top:10px; right:10px; }

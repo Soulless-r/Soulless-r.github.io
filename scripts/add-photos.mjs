@@ -54,7 +54,16 @@ if os.path.splitext(dst)[1].lower() == ".jpg":
     im.convert("RGB").save(dst, "JPEG", quality=86, optimize=True, progressive=True)
 else:
     im.save(dst, optimize=True)
-print(os.path.getsize(dst))
+# 网格用的缩略图：长边 720，build.mjs 会把它包成 <名>.thumb.svg
+thumb = os.path.splitext(dst)[0] + ".thumb.jpg"
+t = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
+t.thumbnail((720, 720), Image.LANCZOS)
+if t.mode == "RGBA":
+    bg2 = Image.new("RGB", t.size, (8, 10, 20))
+    bg2.paste(t, mask=t.split()[-1])
+    t = bg2
+t.convert("RGB").save(thumb, "JPEG", quality=80, optimize=True, progressive=True)
+print(os.path.getsize(dst) + os.path.getsize(thumb))
 `;
 
 let added = 0;
