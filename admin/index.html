@@ -200,12 +200,14 @@
         </div>
         <div class="stat" id="g-total">读取中…</div>
         <div id="g-list"></div>
+        <p class="muted" id="g-fresh">删改大约 30 秒后同步到线上。浏览器可能还留着旧页面（最多 10 分钟），用这个链接能直接看最新的：<a id="g-view" href="/gallery.html" target="_blank" rel="noopener">看最新相册</a></p>
       </div>
     </section>
 
     <section class="panel" id="panel-posts">
       <div class="card glass">
         <div class="stat" id="a-total">读取中…</div>
+        <p class="muted" id="a-fresh">删改大约 30 秒后同步到线上。浏览器可能还留着旧页面，用这个链接能直接看最新的：<a id="a-view" href="/blog.html" target="_blank" rel="noopener">看最新文章</a></p>
         <div class="field field--sub" id="a-editing-wrap">
           <p class="muted" id="a-editing">正在编辑：</p>
           <button class="mini" type="button" id="a-cancel">退出编辑</button>
@@ -386,6 +388,8 @@
     api("/api/admin/posts").then(function (d) {
       posts = d.posts || [];
       $("#a-total").textContent = "共 " + posts.length + " 篇";
+      var av = $("#a-view");
+      if (av) av.href = "/blog.html?t=" + Date.now();
       renderPosts();
     }).catch(function (e) {
       $("#a-total").textContent = "读不出来";
@@ -563,6 +567,8 @@
       gallery.files = d.files || [];
       gallery.cats = d.categories || [];
       $("#g-total").textContent = "共 " + d.total + " 张 · 分类 " + d.categories.length + " 个";
+      var gv = $("#g-view");
+      if (gv) gv.href = "/gallery.html?t=" + Date.now();
       renderGallery();
     }).catch(function (e) {
       $("#g-total").textContent = "还连不上 GitHub：" + e.message;
