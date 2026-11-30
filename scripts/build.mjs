@@ -484,6 +484,28 @@ const sayStrip = moments
       '<span class="sm-text">' + esc(m.plain.slice(0, 72)) + "</span></a></li>"
   )
   .join("\n");
+const photoStrip = (function () {
+  // 每个分类先取一张，凑不满再用剩下的补，首页照片条不偏向某一个分类
+  const picked = [];
+  const used = Object.create(null);
+  for (const g of gallery) {
+    if (g.kind !== "photo" || used[g.cat]) continue;
+    used[g.cat] = 1;
+    picked.push(g);
+    if (picked.length === 6) break;
+  }
+  for (const g of gallery) {
+    if (picked.length === 6) break;
+    if (g.kind === "photo" && picked.indexOf(g) < 0) picked.push(g);
+  }
+  return picked
+    .map(function (g) {
+      const label = g.caption || g.cat + " · " + g.name;
+      return '<li class="photo-mini-item"><a href="' + site.base + 'gallery.html" title="' + esc(label) + '">' +
+        '<img src="' + g.thumb + '" alt="' + esc(g.caption || g.cat) + '" loading="lazy" decoding="async"></a></li>';
+    })
+    .join("\n");
+})();
 write(
   path.join(ROOT, "index.html"),
   page({
@@ -498,6 +520,8 @@ write(
         FEATURED: featuredHtml,
         SAY_STRIP: sayStrip,
         SAY_HIDDEN: moments.length ? "" : "hidden",
+        PHOTO_STRIP: photoStrip,
+        PHOTO_HIDDEN: gallery.length ? "" : "hidden",
       })
     ),
   })
