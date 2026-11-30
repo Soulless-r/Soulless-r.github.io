@@ -571,10 +571,10 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 
 首屏不再是居中的头像 + 签名，而是一张玻璃卡（布局参考 Kirameku 的 ProfileCard，配色回本站）：
 
-- 左：渐变环头像（`linear-gradient(135deg,#E87367,#E0B27A 52%,#8FB2FF)`，hover 缩放 + 轻转），点击进 `/about.html`。
+- 左：暖色环头像（`linear-gradient(150deg,#E87367,#C9622F)`，hover 缩放 + 轻转），点击进 `/about.html`。
 - 右：`Hi！我是` + 手写签名位图（`assets/img/signature.png`，仍走 `sigWrite` 写字 + `sigGlow` 光晕两段动画）、`欢迎来到我的个人博客`、`最近更新 {{UPDATED}}`。
 - 中间：`读文章 / 关于我 / 看相册` 三个按钮（`.pcard .hero-actions` 强制左对齐，不再居中）。
-- 底部：`文章 / 说说 / 照片` 三项计数（数字颜色 #E87367 / #E0B27A / #8FB2FF）+ 右侧 GitHub / X / 邮箱 / RSS 四个方形图标。
+- 底部：`文章 / 说说 / 照片` 三项计数（数字统一用 `--ink`，只有粗细与字距区分层级）+ 右侧 GitHub / X / 邮箱 / RSS 四个方形图标。
 
 数据来源：`scripts/build.mjs` 的 `common` 里注入 `{{COUNT}}`（文章数）、`{{SAY_COUNT}}`（说说数）、`{{PHOTO_COUNT}}`（相册条目数，含 GIF 与视频）、`{{LINK_GH}}` / `{{LINK_X}}` / `{{LINK_RSS}}`（读 `site.config.mjs` 的 `links`）。
 
@@ -584,3 +584,17 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 - 签名在亮色下只保留 `sigWrite`，`sigGlow` 的关键帧会改 `filter`，和 `invert(1)` 打架。
 
 ---
+
+## 二十一、视觉改版 v2：暖石墨 + 一张照片条
+
+方向：站点是「台灯下的纸与墨」，不是夜空极光。所有表面用一套偏暖的石墨中性色，颜色只出现在相册照片、手写签名和那一处暖红强调色里。
+
+- **变量**（`assets/css/main.css` 第 1 节）：`--bg #0B0B0C`、`--ink #F2F0EC`、`--ink-2/3/4 = .80/.60/.44`、`--line rgba(242,240,236,.14)`、`--line-soft .085`。亮色是同一套暖阶：`--bg #F7F5F1`、`--ink #15130F`。
+- **拿掉的 AI 感**：`.aurora` 的冷蓝径向渐变改成 `#16130F → #0B0B0C` 的暖石墨；`.backdrop` 的模糊 R 标从 `opacity .42` 降到 `.16`、模糊 56px；`.pcard::after` 的红色光斑改成一条上沿高光；头像环从三段彩虹渐变改成两段暖红；统计数字不再三种颜色。
+- **节奏**：`.hero--intro` 的 `padding-bottom` 从 48–88px 收到 22–38px，`.section--tight` 从 40–68px 收到 30–54px，`.page-head` 底部与 `.filters` 顶部同步收紧，首页卡片到「最近说说」之间原来约 150px 的空区消失。
+- **首页照片条**：新增「最近拍的照片」小节（`src/pages/index.html` 的 `.photo-mini`，CSS 第 21 节）。`scripts/build.mjs` 的 `photoStrip` 按分类各取一张、凑满 6 张，用相册缩略图；`{{PHOTO_HIDDEN}}` 让没有照片时整节隐藏。900px 以下变 3 列。
+- 验证：9 个页面 ×（暗/亮）×（1440/390）横向溢出 0、无 pageerror；线上 commit 7b872a1c，CF purge 后 `/assets/css/main.css` 已是新变量。
+
+---
+
+
