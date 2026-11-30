@@ -50,6 +50,13 @@
   .mini.no:hover{ color:#ff8f86; border-color:rgba(255,143,134,.5); }
   textarea.code{ font-family:var(--mono); font-size:.86rem; line-height:1.75; min-height:320px; }
   .stat{ display:flex; gap:18px; font-size:.8rem; color:var(--ink-4); margin-bottom:10px; flex-wrap:wrap; }
+  #g-list{ max-height:min(62vh,620px); overflow:auto; padding-right:6px; }
+  .gal-row{ display:flex; gap:14px; align-items:flex-start; }
+  .gal-thumb{ width:64px; height:64px; flex:none; border-radius:8px; object-fit:cover; background:rgba(255,255,255,.04); border:1px solid var(--line); }
+  .gal-main{ flex:1; min-width:0; }
+  .gal-name{ word-break:break-all; }
+  .gal-edit{ display:flex; gap:8px; align-items:center; margin:10px 0 4px; }
+  .gal-edit input{ flex:1; min-width:0; padding:8px 11px; font-size:.86rem; border-radius:6px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink); font-family:inherit; }
   select, input[type="file"]{
     font:inherit; font-size:.9rem; color:var(--ink); width:100%;
     padding:11px 13px; border-radius:var(--r-sm); border:1px solid var(--line);
@@ -184,6 +191,12 @@
         </div>
       </div>
       <div class="card glass mt">
+        <div class="row row--2">
+          <div class="field">
+            <label for="g-filter">管理已有照片</label>
+            <select id="g-filter"><option value="*">全部分类</option></select>
+          </div>
+        </div>
         <div class="stat" id="g-total">读取中…</div>
         <div id="g-list"></div>
       </div>
@@ -212,10 +225,12 @@
   var TIMEOUT_MS = 8000;
   function timed(url, opts) {
     opts = opts || {};
+    var ms = opts.timeoutMs || TIMEOUT_MS;
+    delete opts.timeoutMs;
     if (typeof AbortController === "function") {
       var ctl = new AbortController();
       opts.signal = ctl.signal;
-      setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+      setTimeout(function () { ctl.abort(); }, ms);
     }
     return fetch(url, opts);
   }
@@ -370,6 +385,13 @@
     if (!isNew) $("#g-newcat").value = "";
   }
 
+  var gallery = { files: [], cats: [] };
+
+  function humanSize(n) {
+    n = n || 0;
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB";
+  }
+
   function loadGallery() {
     api("/api/admin/gallery").then(function (d) {
       var sel = $("#g-cat");
@@ -388,34 +410,156 @@
       if (keep === "__new") sel.value = "__new";
       else if (keep && d.categories.some(function (c) { return c.name === keep; })) sel.value = keep;
       syncNewCat();
-      $("#g-total").textContent = "共 " + d.total + " 张 · 分类 " + d.categories.length + " 个";
-      var list = $("#g-list");
-      list.textContent = "";
-      if (!d.files.length) {
-        var p = document.createElement("p");
-        p.className = "muted";
-        p.textContent = "还没有照片。";
-        list.appendChild(p);
-        return;
-      }
-      d.files.slice(0, 12).forEach(function (f) {
-        var row = document.createElement("div");
-        row.className = "cmt";
-        var head = document.createElement("div");
-        head.className = "cmt-head";
-        var b = document.createElement("b");
-        b.textContent = f.name;
-        var meta = document.createElement("span");
-        meta.className = "mono";
-        meta.textContent = f.category + " · " + Math.round((f.size || 0) / 1024) + "KB";
-        head.appendChild(b);
-        head.appendChild(meta);
-        row.appendChild(head);
-        list.appendChild(row);
+
+      var filter = $("#g-filter");
+      var picked = filter.value || "*";
+      filter.textContent = "";
+      var all = document.createElement("option");
+      all.value = "*";
+      all.textContent = "全部分类（" + d.total + "）";
+      filter.appendChild(all);
+      d.categories.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c.name;
+        o.textContent = c.name + "（" + c.count + "）";
+        filter.appendChild(o);
       });
+      filter.value = d.categories.some(function (c) { return c.name === picked; }) ? picked : "*";
+
+      gallery.files = d.files || [];
+      gallery.cats = d.categories || [];
+      $("#g-total").textContent = "共 " + d.total + " 张 · 分类 " + d.categories.length + " 个";
+      renderGallery();
     }).catch(function (e) {
       $("#g-total").textContent = "还连不上 GitHub：" + e.message;
     });
+  }
+
+  function renderGallery() {
+    var list = $("#g-list");
+    var pick = $("#g-filter").value;
+    var files = gallery.files.filter(function (f) { return pick === "*" || f.category === pick; });
+    list.textContent = "";
+    if (!files.length) {
+      var p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = gallery.files.length ? "这个分类里没有照片。" : "还没有照片。";
+      list.appendChild(p);
+      return;
+    }
+    files.forEach(function (f) { list.appendChild(galRow(f)); });
+  }
+
+  function mini(text, kind, handler) {
+    var b = document.createElement("button");
+    b.className = "mini" + (kind ? " " + kind : "");
+    b.type = "button";
+    b.textContent = text;
+    b.addEventListener("click", handler);
+    return b;
+  }
+
+  function galRow(f) {
+    var wrap = document.createElement("div");
+    wrap.className = "cmt";
+    var line = document.createElement("div");
+    line.className = "gal-row";
+
+    if (f.thumb) {
+      var img = document.createElement("img");
+      img.className = "gal-thumb";
+      img.loading = "lazy";
+      img.alt = "";
+      img.src = f.thumb;
+      line.appendChild(img);
+    }
+
+    var main = document.createElement("div");
+    main.className = "gal-main";
+
+    var head = document.createElement("div");
+    head.className = "cmt-head";
+    var name = document.createElement("b");
+    name.className = "cmt-name gal-name";
+    name.textContent = f.name;
+    var meta = document.createElement("span");
+    meta.className = "cmt-meta";
+    meta.textContent = f.category + " · " + humanSize(f.size) + " · " +
+      (f.kind === "video" ? "视频" : f.kind === "gif" ? "动图" : "照片") +
+      (f.caption ? " · " + f.caption : "");
+    head.appendChild(name);
+    head.appendChild(meta);
+
+    var acts = document.createElement("div");
+    acts.className = "cmt-acts";
+    acts.appendChild(mini("重命名", "", function () { startRename(wrap, f); }));
+    acts.appendChild(mini("删除", "no", function () { removePhoto(f); }));
+
+    main.appendChild(head);
+    main.appendChild(acts);
+    line.appendChild(main);
+    wrap.appendChild(line);
+    return wrap;
+  }
+
+  function startRename(wrap, f) {
+    wrap.textContent = "";
+    var form = document.createElement("div");
+    form.className = "gal-edit";
+    var input = document.createElement("input");
+    input.value = f.base;
+    input.maxLength = 60;
+    input.spellcheck = false;
+    var save = mini("保存", "ok", function () { commit(); });
+    var cancel = mini("取消", "", function () { loadGallery(); });
+    form.appendChild(input);
+    form.appendChild(save);
+    form.appendChild(cancel);
+    wrap.appendChild(form);
+    input.focus();
+    input.select();
+
+    var busy = false;
+    function commit() {
+      if (busy) return;
+      var want = input.value.trim();
+      if (!want) { toast("名字不能是空的", "bad"); return; }
+      if (want === f.base) { loadGallery(); return; }
+      busy = true;
+      save.disabled = true;
+      save.textContent = "改名中…";
+      api("/api/admin/gallery", {
+        method: "POST",
+        timeoutMs: 30000,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "rename", path: f.path, name: want })
+      }).then(function (d) {
+        toast("已改名为 " + d.name + "，等自动重建", "good");
+        loadGallery();
+      }).catch(function (e) {
+        toast("改名失败：" + e.message, "bad");
+        busy = false;
+        save.disabled = false;
+        save.textContent = "保存";
+      });
+    }
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      if (e.key === "Escape") { e.preventDefault(); loadGallery(); }
+    });
+  }
+
+  function removePhoto(f) {
+    if (!confirm("删掉「" + f.name + "」？会从仓库里删文件，网站随后重建。")) return;
+    api("/api/admin/gallery", {
+      method: "POST",
+      timeoutMs: 30000,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "delete", path: f.path })
+    }).then(function () {
+      toast("已删除 " + f.name, "good");
+      loadGallery();
+    }).catch(function (e) { toast("删除失败：" + e.message, "bad"); });
   }
 
   function upload() {
@@ -482,6 +626,7 @@
   $("#logout").addEventListener("click", logout);
   $("#publish").addEventListener("click", publish);
   $("#g-upload").addEventListener("click", upload);
+  $("#g-filter").addEventListener("change", renderGallery);
   $("#g-cat").addEventListener("change", function () {
     syncNewCat();
     if (this.value === "__new") $("#g-newcat").focus();
