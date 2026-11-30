@@ -23,7 +23,7 @@
 <meta property="og:image" content="/assets/img/logo-hero.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="/assets/img/logo-hero.svg">
-<link rel="stylesheet" href="/assets/css/main.css?v=965b009b">
+<link rel="stylesheet" href="/assets/css/main.css?v=1c6b1a47">
 
 </head>
 <body>
@@ -62,24 +62,41 @@
 </header>
 
 <main id="main">
-  <section class="hero hero--intro">
-    <div class="container hero-intro">
-      <img class="avatar" src="/assets/img/avatar.jpg" width="480" height="480" fetchpriority="high" decoding="async"
-           alt="幺然的头像" data-reveal>
+  <section class="hero hero--intro" aria-labelledby="intro-name">
+    <div class="container">
+      <div class="pcard glass" data-reveal>
+        <div class="pcard-top">
+          <a class="pcard-ava" href="/about.html" aria-label="关于幺然">
+            <img src="/assets/img/avatar.jpg" width="480" height="480" fetchpriority="high" decoding="async" alt="幺然的头像">
+          </a>
+          <div class="pcard-id">
+            <h1 class="hello" id="intro-name">Hi！我是<span class="sign" role="img" aria-label="幺然"><img class="sig-img" src="/assets/img/signature.png" width="592" height="419" alt="幺然" decoding="async"></span></h1>
+            <p class="hello-sub">欢迎来到我的个人博客</p>
+            <p class="pcard-updated">最近更新 2026.11.29</p>
+          </div>
+        </div>
 
-      <h1 class="hello" data-reveal style="--d:80ms">Hi！我是<span class="sign" role="img" aria-label="幺然"><img class="sig-img" src="/assets/img/signature.png" width="592" height="419" alt="幺然" decoding="async"></span><span class="h1-stop">。</span></h1>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="/blog.html">读文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="btn btn--ghost" href="/about.html">关于我</a>
+          <a class="btn btn--ghost" href="/gallery.html">看相册</a>
+        </div>
 
-      <p class="hello-sub" data-reveal style="--d:200ms">欢迎来到我的个人博客</p>
-
-      <div class="hero-actions" data-reveal style="--d:280ms">
-        <a class="btn btn--primary" href="/blog.html">读文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-        <a class="btn btn--ghost" href="/about.html">关于我</a>
-      </div>
-
-      <div class="hero-meta" data-reveal style="--d:340ms">
-        <span>文章 <b>1</b></span>
-        <span>更新 <b>2026.11.29</b></span>
-        <span>订阅 <b><a href="/rss.xml">RSS</a></b></span>
+        <div class="pcard-foot">
+          <div class="pcard-stats">
+            <div class="pstat pstat--a"><b>1</b><i>文章</i></div>
+            <span class="pstat-line" aria-hidden="true"></span>
+            <div class="pstat pstat--b"><b>1</b><i>说说</i></div>
+            <span class="pstat-line" aria-hidden="true"></span>
+            <div class="pstat pstat--c"><b>66</b><i>照片</i></div>
+          </div>
+          <div class="pcard-links">
+            <a class="plink" href="https://github.com/Soulless-r" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg></a>
+            <a class="plink" href="https://x.com/Soulless886" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.1 8.1L22.6 22h-6.3l-4.9-6.4L5.6 22H2.5l7.6-8.7L1.7 2h6.4l4.6 6 4.2-6zm-1.1 18h1.7L7.3 3.8H5.5L17.8 20z"/></svg></a>
+            <a class="plink" href="mailto:1613584323@qq.com" aria-label="邮箱" title="邮箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></a>
+            <a class="plink" href="/rss.xml" aria-label="RSS" title="RSS"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h2.5v2.5A11.5 11.5 0 0118 18h2.5v2.5A14 14 0 014 6.5V4zm0 6h2.5v2.5A5.5 5.5 0 0012 18v2.5A8 8 0 014 10v0zm3 6.5a1.75 1.75 0 110 3.5 1.75 1.75 0 010-3.5z"/></svg></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -174,8 +191,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/main.js?v=965b009b" defer></script>
-<script src="/assets/js/search.js?v=965b009b" defer></script>
-<script src="/assets/js/theme.js?v=965b009b" defer></script>
+<script src="/assets/js/main.js?v=1c6b1a47" defer></script>
+<script src="/assets/js/search.js?v=1c6b1a47" defer></script>
+<script src="/assets/js/theme.js?v=1c6b1a47" defer></script>
 </body>
 </html>

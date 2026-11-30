@@ -566,4 +566,21 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 
 页面与路由已经上线（`/music.html`、`/api/music` 已挂到 yaoran-api），环境变量还没配，所以前台显示的是配置指引面板。配好 `MUSIC_API` 与 `MUSIC_PLAYLIST` 后刷新即可听。
 
+
+## 二十、首页身份卡
+
+首屏不再是居中的头像 + 签名，而是一张玻璃卡（布局参考 Kirameku 的 ProfileCard，配色回本站）：
+
+- 左：渐变环头像（`linear-gradient(135deg,#E87367,#E0B27A 52%,#8FB2FF)`，hover 缩放 + 轻转），点击进 `/about.html`。
+- 右：`Hi！我是` + 手写签名位图（`assets/img/signature.png`，仍走 `sigWrite` 写字 + `sigGlow` 光晕两段动画）、`欢迎来到我的个人博客`、`最近更新 {{UPDATED}}`。
+- 中间：`读文章 / 关于我 / 看相册` 三个按钮（`.pcard .hero-actions` 强制左对齐，不再居中）。
+- 底部：`文章 / 说说 / 照片` 三项计数（数字颜色 #E87367 / #E0B27A / #8FB2FF）+ 右侧 GitHub / X / 邮箱 / RSS 四个方形图标。
+
+数据来源：`scripts/build.mjs` 的 `common` 里注入 `{{COUNT}}`（文章数）、`{{SAY_COUNT}}`（说说数）、`{{PHOTO_COUNT}}`（相册条目数，含 GIF 与视频）、`{{LINK_GH}}` / `{{LINK_X}}` / `{{LINK_RSS}}`（读 `site.config.mjs` 的 `links`）。
+
+改版时注意两点：
+
+- 亮色主题下主按钮必须单独覆盖成深底白字（`html[data-theme="light"] .btn--primary`），否则白底白按钮几乎看不见。
+- 签名在亮色下只保留 `sigWrite`，`sigGlow` 的关键帧会改 `filter`，和 `invert(1)` 打架。
+
 ---

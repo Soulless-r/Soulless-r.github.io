@@ -465,6 +465,11 @@ const common = {
   SITE_NAME: esc(site.name),
   AUTHOR: esc(site.author),
   EMAIL: esc(site.email),
+  SAY_COUNT: String(moments.length),
+  PHOTO_COUNT: String(gallery.length),
+  LINK_GH: site.links.github,
+  LINK_X: site.links.x,
+  LINK_RSS: site.base + "rss.xml",
 };
 
 /* 首页 */
