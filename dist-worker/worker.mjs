@@ -655,8 +655,8 @@ async function onRequestGet({ request, env }) {
       const ext = (file.name.match(/(\.[a-z0-9]+)$/i) || [""])[1].toLowerCase();
       let thumb = null;
       if (kind === "video") thumb = null;
-      else if (kind === "gif") thumb = "assets/gallery/" + category + "/" + file.name;
-      else thumb = "assets/gallery/" + category + "/" + base + (thumbs.has(file.name) ? ".thumb.svg" : ".svg");
+      else if (kind === "gif") thumb = "/assets/gallery/" + category + "/" + file.name;
+      else thumb = "/assets/gallery/" + category + "/" + base + (thumbs.has(file.name) ? ".thumb.svg" : ".svg");
       files.push({
         path: file.path,
         name: file.name,

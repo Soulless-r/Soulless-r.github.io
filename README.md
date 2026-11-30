@@ -226,6 +226,7 @@ node scripts/verify-ui.mjs
 | `POST /api/admin/login` | 密码换 12 小时 HttpOnly Cookie（HMAC 签名，无状态） |
 | `GET/POST /api/admin/comments` | 待审核列表与 通过 / 拒绝 / 删除 |
 | `POST /api/admin/posts` | 把 Markdown 提交到 GitHub，触发 Pages 重建 |
+| `GET/POST /api/admin/gallery` | 相册管理：列出现有文件（含缩略图、说明）、重命名、删除 |
 
 安全上的取舍，都是刻意的：
 
@@ -397,6 +398,27 @@ POST /zones/c57554cde019b714df9f319eb8fcc5a0/purge_cache
 - 实测：后台发一篇文章 → 30 秒后 `/posts/<slug>.html` 已经能打开（不需要本地跑任何命令）。
 - `build.mjs` 末尾会清掉 `posts/` 里没有对应 `.md` 的孤立 HTML，删文章不会留死链。
 - 本地仍然可以随时 `node scripts/build.mjs && node scripts/deploy-github.mjs` 强制重推（改了 CSS/模板想立刻看到效果时用）。
+
+## 十五、相册：照片 / 动图 / 视频
+
+| 类型 | 支持格式 | 单文件上限 | 页面上怎么显示 |
+|---|---|---|---|
+| 照片 | JPG / PNG / WebP / AVIF | 12MB | 网格用长边 520 的缩略图，点开加载长边 1600 的原图 |
+| 动图 | GIF | 12MB | 直接当 `<img>`，浏览器自己会播；灯箱里也是动的 |
+| 视频 | MP4 / WebM | 25MB | 网格只取第一帧（`#t=0.1`）+ 播放徽标，灯箱里是带控制条的 `<video>` |
+
+构建规则（`scripts/build.mjs`）：
+
+- 照片会被 `wrapRaster()` 包成内嵌 base64 的 SVG（网格版 + `.thumb.svg` 缩略版），GIF 和视频按原样复制到 `assets/gallery/`，不改一个字节。
+- 有 `<名字>.thumb.jpg` 就用它做网格图，没有就用原图；`content/gallery/captions.txt` 里 `分类/文件名 | 说明` 的说明会挂到灯箱标题上。
+- 每次构建会清掉 `assets/gallery/` 下没有来源文件的产物，删照片不会留死链。
+
+后台管理（`/admin/` → 相册 → 「管理已有照片」）：
+
+- 下拉可以按分类筛选，每行显示缩略图、文件名、分类 · 大小 · 类型 · 说明。
+- **重命名**只改名字、保留原扩展名；缩略图 `*.thumb.jpg` 一起改，`captions.txt` 里指向它的那行也跟着改，说明不会丢。
+- **删除**会同时删掉主文件、缩略图和 `captions.txt` 里那一行；同名文件已存在时改名会被拒绝（409），避免互相覆盖。
+- 写操作都是「先读 SHA 再写」，一轮只动一个文件；改完等 GitHub Actions 自动构建（约 30 秒）。
 
 ---
 

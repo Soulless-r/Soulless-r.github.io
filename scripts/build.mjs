@@ -545,7 +545,7 @@ const galleryItems = gallery
       : '<img src="' + esc(g.thumb) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">';
     return '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) +
       '" data-kind="' + g.kind + '" data-full="' + esc(g.src) + '" data-caption="' + esc(g.caption) +
-      '" aria-label="' + (g.kind === "video" ? "播放：" : "放大查看：") + esc(g.caption || g.name) + '">' +
+      '" aria-label="' + (g.kind === "video" ? "播放：" : g.kind === "gif" ? "动图：" : "放大查看：") + esc(g.caption || g.name) + '">' +
       media + (g.caption ? '<span class="gal-cap">' + esc(g.caption) + "</span>" : "") + "</button>";
   })
   .join("\n");
