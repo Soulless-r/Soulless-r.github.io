@@ -2,6 +2,7 @@
 // 用法：node scripts/build-worker.mjs  → dist-worker/worker.mjs + dist-worker/metadata.json
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -163,4 +164,12 @@ const metadata = {
   ],
 };
 writeFileSync(join(OUT, "metadata.json"), JSON.stringify(metadata, null, 2), "utf8");
-console.log("built " + workerPath + " (" + chunks.join("\n").length + " bytes)");
+
+// 同时吐出 gzip+base64 与 96 列折行版：上传走 mcp__cloudflare-api__execute 时直接读它，别再手搓（曾经用过上一次的旧包）
+const text = chunks.join("\n");
+const gz = gzipSync(Buffer.from(text, "utf8"), { level: 9 }).toString("base64");
+writeFileSync(join(OUT, "worker.gz.b64"), gz, "utf8");
+const wrapped = [];
+for (let i = 0; i < gz.length; i += 96) wrapped.push(gz.slice(i, i + 96));
+writeFileSync(join(OUT, "worker.gz.lines.txt"), wrapped.join("\n"), "utf8");
+console.log("built " + workerPath + " (" + text.length + " bytes, gz " + gz.length + " b64)");
