@@ -122,7 +122,10 @@
       AUDIO.src = d.url;
       AUDIO.play().catch(function () {});
       el.play.disabled = false;
-      try { localStorage.setItem("music-last", t.id); } catch (e) {}
+      try {
+        localStorage.setItem("music-last", t.id);
+        localStorage.setItem("music-now", JSON.stringify({ id: t.id, name: t.name, artist: t.artist, cover: t.cover || "" }));
+      } catch (e) {}
     }).catch(function (e) {
       el.artist.textContent = "放不了：" + e.message;
       el.play.disabled = false;

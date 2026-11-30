@@ -23,7 +23,7 @@
 <meta property="og:image" content="/assets/img/logo-hero.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="/assets/img/logo-hero.svg">
-<link rel="stylesheet" href="/assets/css/main.css?v=012fa0ec">
+<link rel="stylesheet" href="/assets/css/main.css?v=b879e973">
 
 </head>
 <body>
@@ -61,6 +61,7 @@
   </button>
 </header>
 
+<div class="nowbar" id="nowbar" hidden><span class="nb-wave" aria-hidden="true"></span><span class="nb-lyric" id="nb-lyric">在听什么</span><a class="nb-track" id="nb-track" href="/music.html"></a><div class="nb-acts"><button class="nb-btn" type="button" id="nb-prev" aria-label="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5.6v12.8a1 1 0 01-1.55.84L7 13.5v4a1 1 0 01-2 0v-11a1 1 0 012 0v4l8.45-5.74A1 1 0 0117 5.6z"/></svg></button><button class="nb-btn nb-btn--play" type="button" id="nb-play" aria-label="播放" aria-pressed="false"><span class="nb-ic nb-ic-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8a1 1 0 000-1.8L9.6 4.3A1 1 0 008 5.2z"/></svg></span><span class="nb-ic nb-ic-pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></span></button><button class="nb-btn" type="button" id="nb-next" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18.4V5.6a1 1 0 011.55-.84L17 10.5v-4a1 1 0 012 0v11a1 1 0 01-2 0v-4l-8.45 5.74A1 1 0 017 18.4z"/></svg></button><button class="nb-btn nb-btn--x" type="button" id="nb-close" aria-label="停止播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 <main id="main">
   <section class="hero hero--intro" aria-labelledby="intro-name">
     <div class="container">
@@ -115,39 +116,56 @@
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="writing">
+  <section class="section section--tight" aria-labelledby="now-music">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <div class="titles">
-          <h2 id="writing">最近在写</h2>
+      <div class="mcard glass" data-reveal>
+        <div class="mcard-cover" aria-hidden="true">
+          <img id="mc-cover" src="/assets/img/avatar.jpg" alt="" width="96" height="96" hidden>
+          <span class="mcard-disc"></span>
         </div>
-        <a class="back-link" href="/blog.html">全部文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-      </div>
-
-      <div class="featured">
-        <!-- FEATURED:START -->
-        <a class="post-row" data-post-row data-tags="帖子" href="/posts/post.html"><span class="idx">01</span><div class="body"><h3>欢迎来到我的个人博客</h3><p class="sum">欢迎页</p></div><div class="side"><time datetime="2026-11-29">2026.11.29</time><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></div></a>
-        <!-- FEATURED:END -->
+        <div class="mcard-body">
+          <p class="eyebrow">正在听</p>
+          <h2 class="mcard-title" id="now-music"><span id="mc-title">我的歌单</span></h2>
+          <p class="mcard-sub" id="mc-sub">Soulless_r 喜欢的音乐。点播放，就在这一页开始循环。</p>
+        </div>
+        <div class="mcard-act">
+          <button class="btn btn--primary" type="button" id="mc-play">播放</button>
+          <a class="btn btn--ghost" href="/music.html">打开播放器</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="recent-photos" >
+  <section class="section section--tight" aria-labelledby="writing">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <div class="titles">
-          <h2 id="recent-photos">最近拍的照片</h2>
+      <div class="magazine">
+        <div class="mag-col">
+          <div class="mag-head" data-reveal>
+            <h2 id="writing">最近在写</h2>
+            <a class="back-link" href="/blog.html">全部文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          </div>
+          <div class="featured" data-reveal>
+            <!-- FEATURED:START -->
+            <a class="post-lead" href="/posts/post.html"><span class="pl-meta"><time datetime="2026-11-29">2026.11.29</time><span class="pl-tag">帖子</span></span><h3>欢迎来到我的个人博客</h3><p class="pl-sum">欢迎页</p><span class="pl-more">读下去<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></a>
+            <!-- FEATURED:END -->
+          </div>
         </div>
-        <a class="back-link" href="/gallery.html">全部照片 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-      </div>
-      <ol class="photo-mini" data-reveal>
-        <li class="photo-mini-item"><a href="/gallery.html" title="商场外的灯箱"><img src="/assets/gallery/出门/IMG_20250825_195738.thumb.svg" alt="商场外的灯箱" loading="lazy" decoding="async"></a></li>
+
+        <aside class="mag-col mag-side" data-reveal  aria-labelledby="recent-photos">
+          <div class="mag-head">
+            <h2 id="recent-photos">最近拍的</h2>
+            <a class="back-link" href="/gallery.html">全部照片 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          </div>
+          <ol class="photo-mini">
+            <li class="photo-mini-item"><a href="/gallery.html" title="商场外的灯箱"><img src="/assets/gallery/出门/IMG_20250825_195738.thumb.svg" alt="商场外的灯箱" loading="lazy" decoding="async"></a></li>
 <li class="photo-mini-item"><a href="/gallery.html" title="下午的一杯奶茶"><img src="/assets/gallery/吃的/IMG_20261018_223231.thumb.svg" alt="下午的一杯奶茶" loading="lazy" decoding="async"></a></li>
 <li class="photo-mini-item"><a href="/gallery.html" title="日落时只剩剪影"><img src="/assets/gallery/天空/IMG_20251025_154547.thumb.svg" alt="日落时只剩剪影" loading="lazy" decoding="async"></a></li>
 <li class="photo-mini-item"><a href="/gallery.html" title="游戏里的夜"><img src="/assets/gallery/截图/07be139043a3d5a9441241026bc60c01.thumb.svg" alt="游戏里的夜" loading="lazy" decoding="async"></a></li>
 <li class="photo-mini-item"><a href="/gallery.html" title="看台上的运动会"><img src="/assets/gallery/校园/MVIMG_20260430_104200.thumb.svg" alt="看台上的运动会" loading="lazy" decoding="async"></a></li>
 <li class="photo-mini-item"><a href="/gallery.html" title="巷子里的黑白猫"><img src="/assets/gallery/猫/IMG_20261102_210258.thumb.svg" alt="巷子里的黑白猫" loading="lazy" decoding="async"></a></li>
-      </ol>
+          </ol>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -210,8 +228,9 @@
   </div>
 </footer>
 
-<script src="/assets/js/main.js?v=012fa0ec" defer></script>
-<script src="/assets/js/search.js?v=012fa0ec" defer></script>
-<script src="/assets/js/theme.js?v=012fa0ec" defer></script>
+<script src="/assets/js/main.js?v=b879e973" defer></script>
+<script src="/assets/js/search.js?v=b879e973" defer></script>
+<script src="/assets/js/theme.js?v=b879e973" defer></script>
+<script src="/assets/js/player.js?v=b879e973" defer></script>
 </body>
 </html>

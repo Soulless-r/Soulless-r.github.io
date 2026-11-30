@@ -52,34 +52,51 @@
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="writing">
+  <section class="section section--tight" aria-labelledby="now-music">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <div class="titles">
-          <h2 id="writing">最近在写</h2>
+      <div class="mcard glass" data-reveal>
+        <div class="mcard-cover" aria-hidden="true">
+          <img id="mc-cover" src="{{BASE}}assets/img/avatar.jpg" alt="" width="96" height="96" hidden>
+          <span class="mcard-disc"></span>
         </div>
-        <a class="back-link" href="{{BASE}}blog.html">全部文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-      </div>
-
-      <div class="featured">
-        <!-- FEATURED:START -->
-        {{FEATURED}}
-        <!-- FEATURED:END -->
+        <div class="mcard-body">
+          <p class="eyebrow">正在听</p>
+          <h2 class="mcard-title" id="now-music"><span id="mc-title">我的歌单</span></h2>
+          <p class="mcard-sub" id="mc-sub">Soulless_r 喜欢的音乐。点播放，就在这一页开始循环。</p>
+        </div>
+        <div class="mcard-act">
+          <button class="btn btn--primary" type="button" id="mc-play">播放</button>
+          <a class="btn btn--ghost" href="{{BASE}}music.html">打开播放器</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--tight" aria-labelledby="recent-photos" {{PHOTO_HIDDEN}}>
+  <section class="section section--tight" aria-labelledby="writing">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <div class="titles">
-          <h2 id="recent-photos">最近拍的照片</h2>
+      <div class="magazine">
+        <div class="mag-col">
+          <div class="mag-head" data-reveal>
+            <h2 id="writing">最近在写</h2>
+            <a class="back-link" href="{{BASE}}blog.html">全部文章 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          </div>
+          <div class="featured" data-reveal>
+            <!-- FEATURED:START -->
+            {{FEATURED}}
+            <!-- FEATURED:END -->
+          </div>
         </div>
-        <a class="back-link" href="{{BASE}}gallery.html">全部照片 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+
+        <aside class="mag-col mag-side" data-reveal {{PHOTO_HIDDEN}} aria-labelledby="recent-photos">
+          <div class="mag-head">
+            <h2 id="recent-photos">最近拍的</h2>
+            <a class="back-link" href="{{BASE}}gallery.html">全部照片 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          </div>
+          <ol class="photo-mini">
+            {{PHOTO_STRIP}}
+          </ol>
+        </aside>
       </div>
-      <ol class="photo-mini" data-reveal>
-        {{PHOTO_STRIP}}
-      </ol>
     </div>
   </section>
 

@@ -383,7 +383,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js", "assets/js/music.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js", "assets/js/music.js", "assets/js/player.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -408,6 +408,34 @@ function postRow(post, index, withIndex) {
     "</div>" +
     '<div class="side"><time datetime="' + esc(post.date) + '">' + fmtDate(post.date) + "</time>" +
     '<span class="arrow">' + ARROW + "</span></div></a>"
+  );
+}
+
+const NB = {
+  play:
+    '<span class="nb-ic nb-ic-play">' +
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8a1 1 0 000-1.8L9.6 4.3A1 1 0 008 5.2z"/></svg></span>' +
+    '<span class="nb-ic nb-ic-pause">' +
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></span>',
+  prev:
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5.6v12.8a1 1 0 01-1.55.84L7 13.5v4a1 1 0 01-2 0v-11a1 1 0 012 0v4l8.45-5.74A1 1 0 0117 5.6z"/></svg>',
+  next:
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18.4V5.6a1 1 0 011.55-.84L17 10.5v-4a1 1 0 012 0v11a1 1 0 01-2 0v-4l-8.45 5.74A1 1 0 017 18.4z"/></svg>',
+  close:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+function postLead(post) {
+  const tags = post.tags
+    .slice(0, 2)
+    .map((t) => '<span class="pl-tag">' + esc(t) + "</span>")
+    .join("");
+  return (
+    '<a class="post-lead" href="' + post.url + '">' +
+    '<span class="pl-meta"><time datetime="' + esc(post.date) + '">' + fmtDate(post.date) + "</time>" + tags + "</span>" +
+    "<h3>" + esc(post.title) + "</h3>" +
+    (post.summary ? '<p class="pl-sum">' + esc(post.summary) + "</p>" : "") +
+    '<span class="pl-more">读下去' + ARROW + "</span></a>"
   );
 }
 
@@ -436,6 +464,18 @@ function page(opts) {
     GITHUB: esc(site.links.github),
     X: esc(site.links.x),
   });
+  const nowbar =
+    '<div class="nowbar" id="nowbar" hidden>' +
+    '<span class="nb-wave" aria-hidden="true"></span>' +
+    '<span class="nb-lyric" id="nb-lyric">在听什么</span>' +
+    '<a class="nb-track" id="nb-track" href="' + site.base + 'music.html"></a>' +
+    '<div class="nb-acts">' +
+    '<button class="nb-btn" type="button" id="nb-prev" aria-label="上一首">' + NB.prev + "</button>" +
+    '<button class="nb-btn nb-btn--play" type="button" id="nb-play" aria-label="播放" aria-pressed="false">' + NB.play + "</button>" +
+    '<button class="nb-btn" type="button" id="nb-next" aria-label="下一首">' + NB.next + "</button>" +
+    '<button class="nb-btn nb-btn--x" type="button" id="nb-close" aria-label="停止播放">' + NB.close + "</button>" +
+    "</div></div>\n";
+
   return (
     '<!doctype html>\n<html lang="zh-CN" class="no-js">\n<head>\n' +
     '<script>(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>' +
@@ -446,11 +486,12 @@ function page(opts) {
     '<div class="vignette" aria-hidden="true"></div>\n' +
     '<div class="backdrop" aria-hidden="true"></div>\n' +
     '<div class="cursor-glow" aria-hidden="true"></div>\n' +
-    nav + "\n" + opts.body + "\n" + footer + "\n" +
+    nav + "\n" + nowbar + opts.body + "\n" + footer + "\n" +
     (site.apiBase ? '<script>window.SITE_API_BASE=' + JSON.stringify(site.apiBase) + ';</script>\n' : "") +
     '<script src="' + site.base + 'assets/js/main.js?v=' + ASSET_VER + '" defer></script>\n' +
     '<script src="' + site.base + 'assets/js/search.js?v=' + ASSET_VER + '" defer></script>\n' +
     '<script src="' + site.base + 'assets/js/theme.js?v=' + ASSET_VER + '" defer></script>\n' +
+      '<script src="' + site.base + 'assets/js/player.js?v=' + ASSET_VER + '" defer></script>\n' +
     (opts.scripts || "") +
     "</body>\n</html>\n"
   );
@@ -473,7 +514,12 @@ const common = {
 };
 
 /* 首页 */
-const featuredHtml = posts.slice(0, 3).map((p, idx) => postRow(p, idx, true)).join("\n");
+const featuredHtml = posts.length
+  ? postLead(posts[0]) +
+    (posts.length > 1
+      ? '<div class="featured-rest">' + posts.slice(1, 4).map((p, idx) => postRow(p, idx, true)).join("\n") + "</div>"
+      : "")
+  : "";
 
 const sayStrip = moments
   .slice(0, 3)

@@ -597,4 +597,16 @@ cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
 
 ---
 
+## 二十二、正文排版、分类横滑、首页杂志化与迷你播放器
+
+- **正文排版**（`assets/css/main.css` 第 10 节，亮色补充在第 22 节）：阅读栏宽从 70ch 收到 `38em`（中文一行 34–38 字），字号 `1.05rem` / 行高 `1.95`，正文色改成暖 `--ink-2`；h2 上方加一条 `18×2` 的暖红小节标（`::before`），`h3` 与 `strong` 用 `--ink` 而不是纯白；行内 `code`、引用块、代码块、表头一起换暖色，亮色主题单独给了链接 #A83B2E、行内代码 #8C3A2E、代码块浅底。
+- **分类横滑**（`.filters`）：flex-wrap:nowrap + overflow-x:auto + scroll-snap-type:x proximity，隐藏滚动条；≤820px 时左右各负一个 `--gut` 出血到屏幕边，并加了一层 `mask-image` 渐隐，避免两行挤在一起。筛选逻辑没动，仍是 `gallery.js` 给 `.gal-item` 设 `hidden`。
+- **首页杂志化**：`.magazine` 两列（`1.3fr` 写 / `1fr` 照），左列是「最近在写」+ 头条卡 `.post-lead`（build.mjs 的 `postLead()` 渲染第一篇，其余进 `.featured-rest` 的行式列表），右列是「最近拍的」3×2 方形缩略图；≤900px 变单列；没有照片时 `.magazine:has(.mag-side[hidden])` 收成单列，不留半截空格。
+- **迷你播放器**（`assets/js/player.js`，由 `build.mjs` 的 `page()` 注入到每一页，标记是 `#nowbar`）：
+  - 顶部歌词条默认隐藏，点播放才出现；显示当前歌词行（`250ms` 一 tick）、曲名 · 歌手，右侧上一首 / 暂停 / 下一首 / 停止。停止会清掉 src 并隐藏整条。
+  - 不在音乐页时自己建一个隐藏的 `<audio>`，按需 `GET /api/music?action=url|lyric|playlist`；**在音乐页直接退出**（那一页有完整播放器），避免两个播放器打架。
+  - 上一首 / 下一首依赖 `action=playlist`（不传 `id` 时用 Worker 的 `MUSIC_PLAYLIST`）。
+  - 首页音乐卡（`src/pages/index.html` 的 `.mcard`）：显示上次听到的曲名 / 封面（`localStorage.music-now`），点「播放」就在本页开始播；`music.js` 播放时会把 `music-now = {id,name,artist,cover}` 写进去，两处共用同一份状态。
+- 验证：10 个页面 ×（暗/亮）×（1440/390）横向溢出 0、无 pageerror，`nowbar` 初始都是 `hidden`；用拦截的假歌单验过歌词行切换（第一句→第二句）、下一首、停止；正文页量到阅读栏 608px、字号 16.8px、行高 32.76px、`h2::before` 是 18×2 rgb(216,85,74)；相册页 390px 下分类条单行（`scrollWidth 740 > clientWidth 390`），点「猫」后可见 3 张、点「全部」回到 66 张。
+
 
