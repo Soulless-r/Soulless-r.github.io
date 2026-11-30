@@ -287,8 +287,12 @@ node scripts/add-photos.mjs D:\相片\c.jpg --cat 日常 --push   # 加完顺手
 
 分类就是子目录名，直接建目录也认。`captions.txt` 每行格式 `分类/文件名 | 说明`。
 
+相册也放得下动图和视频：`content/gallery/<分类>/` 里的 `.gif` / `.mp4` / `.webm` **原样拷贝**发布（不包 SVG、不转码）；网格里视频停在第 0.1 秒那一帧并盖一个播放徽标，点开是灯箱里的原生 `<video controls>`，左右键与 Esc 行为跟图片一致。JPG / PNG / WebP / AVIF 仍走 `wrapRaster` 包成内嵌 SVG。
+
 ### 4. 浏览器里的「上传到 GitHub」那颗按钮
 它调用的是 `/api/upload`，现在由 `wyr.de5.net` 上的 Worker 路由接管（第十三节）。只要 Worker 里配了 `GITHUB_TOKEN` 就能用。
+
+上传接受 JPG / PNG / WebP / GIF / MP4 / WebM：图片上限 12MB、视频上限 25MB（`functions/api/upload.js` 里的 `MAX_IMAGE` / `MAX_VIDEO`）。提交后 GitHub Actions 会自动重建，动图与视频直接进 `assets/gallery/`。
 
 ## 十二、后端：两个 Worker（当前架构）
 

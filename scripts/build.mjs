@@ -18,6 +18,9 @@ const POSTS_OUT = path.join(ROOT, "posts");
 const PROJECTS_SRC = path.join(ROOT, "content", "projects");
 const GALLERY_SRC = path.join(ROOT, "content", "gallery");
 const IMG_EXT = /\.(jpe?g|png|webp|avif)$/i;
+const GIF_EXT = /\.gif$/i;
+const VIDEO_EXT = /\.(mp4|webm)$/i;
+const MEDIA_EXT = /\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i;
 
 const read = (p) => fs.readFileSync(p, "utf8");
 // 首页手写签名：内联进 HTML 才能播放笔画动画（SVG 作为 <img> 加载时是静态图）
@@ -271,7 +274,7 @@ function walkImages(dir, base) {
     const abs = path.join(dir, e.name);
     const rel = base ? base + "/" + e.name : e.name;
     if (e.isDirectory()) out = out.concat(walkImages(abs, rel));
-    else if (IMG_EXT.test(e.name)) out.push(rel);
+    else if (MEDIA_EXT.test(e.name)) out.push(rel);
   }
   return out.sort();
 }
@@ -280,31 +283,48 @@ const gallery = walkImages(GALLERY_SRC, "")
   .map(function (rel) {
     const slash = rel.lastIndexOf("/");
     const cat = slash > 0 ? rel.slice(0, slash) : "其他";
+    const kind = VIDEO_EXT.test(rel) ? "video" : GIF_EXT.test(rel) ? "gif" : "photo";
+    // 静态图包成 SVG（仓库只存文本）；GIF 和视频必须留原始字节，塞进 SVG 动画就不动了
+    const out = kind === "photo" ? rel.replace(IMG_EXT, ".svg") : rel;
     return {
       rel: rel,
       cat: cat,
+      kind: kind,
+      out: out,
       name: rel.slice(slash + 1),
-      src: site.base + "assets/gallery/" + rel.replace(IMG_EXT, ".svg"),
+      src: site.base + "assets/gallery/" + out,
       caption: captions.get(rel) || captions.get(rel.slice(slash + 1)) || "",
     };
   });
 
 const galleryCats = Array.from(new Set(gallery.map(function (g) { return g.cat; })));
 
-// 相册图片包成 SVG（仓库里只存文本），content/ 与原始位图都可以不部署
+// 静态图包成 SVG（仓库里只存文本）；GIF / 视频原样复制
 const GALLERY_OUT = path.join(ROOT, "assets", "gallery");
 fs.mkdirSync(GALLERY_OUT, { recursive: true });
+function copyIfNewer(from, to) {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (fs.existsSync(to)) {
+    const a = fs.statSync(from);
+    const b = fs.statSync(to);
+    if (a.size === b.size && a.mtimeMs <= b.mtimeMs) return;
+  }
+  fs.copyFileSync(from, to);
+}
 gallery.forEach(function (g) {
-  wrapRaster(path.join(GALLERY_SRC, g.rel), path.join(GALLERY_OUT, g.rel.replace(IMG_EXT, ".svg")), { title: g.caption || g.name });
+  const from = path.join(GALLERY_SRC, g.rel);
+  const to = path.join(GALLERY_OUT, g.out);
+  if (g.kind === "photo") wrapRaster(from, to, { title: g.caption || g.name });
+  else copyIfNewer(from, to);
 });
 
-// 源图删掉后，清掉 assets/gallery 下没有来源的 SVG，避免旧图留在线上
-const liveSvgs = new Set(gallery.map(function (g) { return path.join(GALLERY_OUT, g.rel.replace(IMG_EXT, ".svg")); }));
+// 源文件删掉后，清掉 assets/gallery 下没有来源的产物，避免旧图旧视频留在线上
+const liveFiles = new Set(gallery.map(function (g) { return path.join(GALLERY_OUT, g.out); }));
 (function sweep(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, ent.name);
     if (ent.isDirectory()) { sweep(p); if (!fs.readdirSync(p).length) fs.rmdirSync(p); }
-    else if (ent.name.endsWith(".svg") && !liveSvgs.has(p)) fs.rmSync(p, { force: true });
+    else if (!liveFiles.has(p)) fs.rmSync(p, { force: true });
   }
 })(GALLERY_OUT);
 
@@ -502,14 +522,15 @@ write(
 
 /* 相册 */
 const galleryItems = gallery
-  .map(
-    (g, i) =>
-      '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) + '" data-full="' + esc(g.src) +
-      '" data-caption="' + esc(g.caption) + '" aria-label="放大查看：' + esc(g.caption || g.name) + '">' +
-      '<img src="' + esc(g.src) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">' +
-      (g.caption ? '<span class="gal-cap">' + esc(g.caption) + "</span>" : "") +
-      "</button>"
-  )
+  .map(function (g, i) {
+    const media = g.kind === "video"
+      ? '<video src="' + esc(g.src) + '#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video><span class="gal-play" aria-hidden="true"></span>'
+      : '<img src="' + esc(g.src) + '" alt="' + esc(g.caption) + '" loading="lazy" decoding="async">';
+    return '<button class="gal-item" type="button" data-index="' + i + '" data-cat="' + esc(g.cat) +
+      '" data-kind="' + g.kind + '" data-full="' + esc(g.src) + '" data-caption="' + esc(g.caption) +
+      '" aria-label="' + (g.kind === "video" ? "播放：" : "放大查看：") + esc(g.caption || g.name) + '">' +
+      media + (g.caption ? '<span class="gal-cap">' + esc(g.caption) + "</span>" : "") + "</button>";
+  })
   .join("\n");
 
 const galleryFilters = gallery.length === 0 ? "" :
@@ -527,7 +548,7 @@ write(
   page({
     key: "gallery",
     title: "相册 · " + site.name,
-    desc: "幺然的航拍与日常记录，共 " + gallery.length + " 张。" + (galleryCats.length ? "分类：" + galleryCats.join("、") + "。" : ""),
+    desc: "幺然的航拍与日常记录，共 " + gallery.length + " 个。" + (galleryCats.length ? "分类：" + galleryCats.join("、") + "。" : ""),
     canonical: site.url + "/gallery.html",
     scripts: '<script src="' + site.base + 'assets/js/gallery.js?v=' + ASSET_VER + '" defer></script>\n',
     body: sub(pageSrc("gallery.html"), Object.assign({}, common, { FILTERS: galleryFilters, ITEMS: galleryItems || '<p class="gallery-note">照片还在挑，过两天放上来。</p>' })),

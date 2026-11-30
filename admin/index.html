@@ -162,7 +162,7 @@
           <div class="row row--2">
             <div class="field">
               <label for="g-file">选一张图</label>
-              <input id="g-file" type="file" accept="image/jpeg,image/png,image/webp">
+              <input id="g-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
             </div>
             <div class="field">
               <label for="g-cat">放到哪个分类</label>
@@ -179,7 +179,7 @@
           </div>
           <div class="form-foot">
             <button class="btn btn--solid" id="g-upload" type="button">上传到 GitHub</button>
-            <p class="muted" id="g-status">单张不超过 8MB，JPG / PNG / WebP。提交后自动重建。</p>
+            <p class="muted" id="g-status">图片 12MB 以内，视频 25MB 以内；JPG / PNG / WebP / GIF / MP4 / WebM。提交后自动重建。</p>
           </div>
         </div>
       </div>
@@ -421,7 +421,7 @@
   function upload() {
     var f = $("#g-file").files && $("#g-file").files[0];
     if (!f) { toast("先选一张图", "bad"); return; }
-    if (f.size > 8 * 1024 * 1024) { toast("图片超过 8MB，先压一下", "bad"); return; }
+    if (f.size > (/^video\//.test(f.type) ? 25 : 12) * 1024 * 1024) { toast("文件太大了：" + (f.type.indexOf("video/") === 0 ? "视频 25MB" : "图片 12MB") + " 以内", "bad"); return; }
     var pick = $("#g-cat").value;
     var cat = pick === "__new" ? $("#g-newcat").value.trim() : pick;
     if (!cat) { toast("先给新分类起个名字", "bad"); $("#g-newcat").focus(); return; }

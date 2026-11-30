@@ -4,8 +4,16 @@
 import { json, bad, clean } from "../_lib/util.js";
 import { isAdmin } from "../_lib/auth.js";
 
-const MAX_BYTES = 8 * 1024 * 1024;
-const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const MAX_IMAGE = 12 * 1024 * 1024;
+const MAX_VIDEO = 25 * 1024 * 1024;
+const TYPES = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
 const CAT_RE = /^[\p{Script=Han}A-Za-z0-9 _-]{1,24}$/u;
 
 function b64utf8(str) {
@@ -64,8 +72,9 @@ export async function onRequestPost({ request, env }) {
   const caption = clean(form.get("caption"), 80);
   if (!file || typeof file === "string") return bad("没有收到图片");
   if (!CAT_RE.test(category)) return bad("分类名只能中文/字母/数字/空格/下划线/连字符，24 字以内");
-  if (!TYPES[file.type]) return bad("只支持 JPG / PNG / WebP");
-  if (file.size > MAX_BYTES) return bad("图片超过 8MB，先压一下");
+  if (!TYPES[file.type]) return bad("只支持 JPG / PNG / WebP / GIF / MP4 / WebM");
+  const limit = file.type.indexOf("video/") === 0 ? MAX_VIDEO : MAX_IMAGE;
+  if (file.size > limit) return bad("文件超过 " + Math.round(limit / 1048576) + "MB，先压一下");
 
   const repo = env.GITHUB_REPO;
   const branch = env.GITHUB_BRANCH || "main";

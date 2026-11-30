@@ -7,6 +7,7 @@
   if (!items.length) return;
 
   var img = box.querySelector(".lb-stage img");
+  var video = box.querySelector(".lb-stage video");
   var cap = box.querySelector(".lb-stage figcaption");
   var filters = Array.prototype.slice.call(document.querySelectorAll(".gallery-filters [data-cat]"));
   var shown = items.slice();
@@ -21,10 +22,31 @@
     if (!shown.length) return;
     current = (i + shown.length) % shown.length;
     var el = shown[current];
-    img.src = el.getAttribute("data-full");
-    img.alt = el.getAttribute("data-caption") || "";
+    var src = el.getAttribute("data-full");
+    var isVideo = el.getAttribute("data-kind") === "video";
     cap.textContent = el.getAttribute("data-caption") || "";
     cap.hidden = !cap.textContent;
+    if (isVideo && video) {
+      img.hidden = true;
+      img.removeAttribute("src");
+      video.hidden = false;
+      video.src = src;
+      var played = video.play();
+      if (played && played.catch) played.catch(function () {});
+    } else {
+      stopVideo();
+      img.hidden = false;
+      img.src = src;
+      img.alt = el.getAttribute("data-caption") || "";
+    }
+  }
+
+  function stopVideo() {
+    if (!video || video.hidden) return;
+    video.pause();
+    video.hidden = true;
+    video.removeAttribute("src");
+    video.load();
   }
 
   function open(i) {
@@ -38,6 +60,8 @@
 
   function close() {
     box.hidden = true;
+    stopVideo();
+    img.hidden = false;
     img.removeAttribute("src");
     document.documentElement.style.overflow = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
