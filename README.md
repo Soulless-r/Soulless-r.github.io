@@ -516,3 +516,54 @@ tags: 站点, 随手
 
 ---
 
+## 十九、音乐板块（自建网易云 API）
+
+前台 `/music.html`：圆形封面 + 同心描边环（播放时缓慢旋转）、进度条可拖动、上一首/播放/下一首、三种循环模式（列表循环 / 单曲循环 / 随机，记在 localStorage）、音量与静音、当前歌词高亮、可收起的播放列表。UI 参考 Kirameku 的音乐页，Tailwind 的类名全部翻译成本站的玻璃风。
+
+### 数据从哪来
+
+音乐不经过构建，全部由 Worker 现取：
+
+| 接口 | 作用 | 缓存 |
+|---|---|---|
+| `GET /api/music?action=playlist[&id=歌单id]` | 歌单信息 + 曲目（≤500 首） | 300s |
+| `GET /api/music?action=url&id=歌曲id` | 取播放地址（`level=standard`，失败回退老接口） | 60s |
+| `GET /api/music?action=lyric&id=歌曲id` | LRC 歌词 | 3600s |
+
+三个都走 `caches.default`（key 带 `x-music-key` 头），所以同一个歌单不会被反复打上游。
+
+### 需要三个环境变量（都是 yaoran-api 的 secret / 变量）
+
+| 名字 | 必填 | 说明 |
+|---|---|---|
+| `MUSIC_API` | 是 | 自建网易云 API 的根地址，**不要带结尾斜杠**，建议 https |
+| `MUSIC_PLAYLIST` | 是 | 默认歌单 id（前端 `action=playlist` 不传 id 时用它） |
+| `MUSIC_COOKIE` | 否 | 有 VIP 歌曲才需要，整段 `MUSIC_U=…; __csrf=…` 原样填 |
+
+没配 `MUSIC_API` 时，`/api/music` 返回 503 + 一句中文提示，页面自动把配置步骤（`#mu-setup`）显示出来，不会白屏。
+
+### 自建上游（NeteaseCloudMusicApi）
+
+Cloudflare Worker 不能直连网易云，必须自己跑一个 [Binaryify/NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)：
+
+```bash
+# 方式一：Docker（最省事）
+docker run -d --name netease-api -p 3000:3000 binaryify/netease_cloud_music_api
+
+# 方式二：本机 Node
+git clone https://github.com/Binaryify/NeteaseCloudMusicApi
+cd NeteaseCloudMusicApi && npm i && node app.js   # 默认 127.0.0.1:3000
+```
+
+关键约束：
+
+- 这个服务必须能从公网访问（VPS + 反代、Railway / Render / Zeabur、或本机 `cloudflared tunnel --url http://127.0.0.1:3000`）。localhost 不行，Worker 在 Cloudflare 上。
+- 记得给反代配 HTTPS，并把域名填进 `MUSIC_API`，例如 `https://music.example.com`。
+- 歌单必须是**公开**歌单（网易云 App → 歌单 → 分享 → 复制链接，`id=` 后面那串数字就是 `MUSIC_PLAYLIST`）。
+- 换歌单不需要重新部署 Worker：改 `MUSIC_PLAYLIST` 变量即可（Dashboard → Workers → yaoran-api → Settings → Variables）。
+
+### 本次上线时的状态
+
+页面与路由已经上线（`/music.html`、`/api/music` 已挂到 yaoran-api），环境变量还没配，所以前台显示的是配置指引面板。配好 `MUSIC_API` 与 `MUSIC_PLAYLIST` 后刷新即可听。
+
+---
