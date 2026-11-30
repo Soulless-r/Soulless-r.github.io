@@ -383,7 +383,7 @@ const HEAD = read(path.join(SRC, "partials/head.html"));
 /* 资源版本号：内容变了才变，用来顶掉 CDN 的 10 分钟缓存 */
 const ASSET_VER = (() => {
   const h = createHash("sha1");
-  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js"]) {
+  for (const rel of ["assets/css/main.css", "assets/js/main.js", "assets/js/gallery.js", "assets/js/board.js", "assets/js/search.js", "assets/js/theme.js", "assets/js/music.js"]) {
     const p = path.join(ROOT, rel);
     if (fs.existsSync(p)) h.update(fs.readFileSync(p));
   }
@@ -750,6 +750,19 @@ write(
     desc: "这个地址没有内容。",
     canonical: site.url + "/404.html",
     body: sub(pageSrc("404.html"), common),
+  })
+);
+
+/* ---------- 音乐 ---------- */
+write(
+  path.join(ROOT, "music.html"),
+  page({
+    key: "music",
+    title: "音乐 · " + site.name,
+    desc: "幺然在听什么：一个歌单，循环到底。",
+    canonical: site.url + "/music.html",
+    scripts: '<script src="' + site.base + 'assets/js/music.js?v=' + ASSET_VER + '" defer></script>\n',
+    body: sub(pageSrc("music.html"), common),
   })
 );
 

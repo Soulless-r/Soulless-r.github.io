@@ -16,6 +16,7 @@ const ORDER = [
   "_lib/auth.js",
   "api/_init.js",
   "api/comments.js",
+  "api/music.js",
   "api/upload.js",
   "api/admin/comments.js",
   "api/admin/gallery.js",
@@ -26,6 +27,7 @@ const ORDER = [
 
 const ROUTES = {
   "/api/comments": "api/comments.js",
+  "/api/music": "api/music.js",
   "/api/_init": "api/_init.js",
   "/api/upload": "api/upload.js",
   "/api/admin/comments": "api/admin/comments.js",

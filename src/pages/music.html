@@ -1,0 +1,77 @@
+<main id="main">
+  <div class="container">
+    <header class="page-head" data-reveal>
+      <p class="eyebrow"><i></i>音乐</p>
+      <h1>在听什么</h1>
+      <p class="lede">一个歌单，循环到底。点开就放，切页面就停。</p>
+    </header>
+
+    <section class="music glass" id="music" data-reveal>
+      <div class="mu-cover-wrap">
+        <div class="mu-ring" aria-hidden="true"></div>
+        <div class="mu-ring mu-ring--2" aria-hidden="true"></div>
+        <img class="mu-cover" id="mu-cover" alt="" width="220" height="220" decoding="async">
+      </div>
+
+      <div class="mu-main">
+        <div class="mu-meta">
+          <p class="mu-playlist" id="mu-playlist">正在连接音乐…</p>
+          <h2 class="mu-title" id="mu-title">—</h2>
+          <p class="mu-artist" id="mu-artist">选一首开始</p>
+        </div>
+
+        <div class="mu-progress">
+          <span class="mu-time mono" id="mu-cur">0:00</span>
+          <input class="mu-range" id="mu-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度">
+          <span class="mu-time mono" id="mu-dur">0:00</span>
+        </div>
+
+        <div class="mu-controls">
+          <button class="mu-btn" id="mu-mode" type="button" aria-label="列表循环">列表循环</button>
+          <button class="mu-btn mu-btn--icon" id="mu-prev" type="button" aria-label="上一首">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12M8 12l8-6v12z"/></svg>
+          </button>
+          <button class="mu-play" id="mu-play" type="button" aria-label="播放">
+            <svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 7h1.8v10H9zM13.2 7H15v10h-1.8z"/></svg>
+          </button>
+          <button class="mu-btn mu-btn--icon" id="mu-next" type="button" aria-label="下一首">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6v12M16 12L8 6v12z"/></svg>
+          </button>
+          <div class="mu-vol">
+            <button class="mu-btn mu-btn--icon" id="mu-mute" type="button" aria-label="静音">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg>
+            </button>
+            <input class="mu-range mu-range--vol" id="mu-vol" type="range" min="0" max="100" value="70" step="1" aria-label="音量">
+          </div>
+          <button class="mu-btn" id="mu-list-toggle" type="button" aria-expanded="true">播放列表</button>
+        </div>
+      </div>
+
+      <div class="mu-lyric" id="mu-lyric" aria-live="polite">
+        <p class="mu-lyric-line is-active" id="mu-lyric-line">暂无歌词</p>
+      </div>
+    </section>
+
+    <section class="mu-playlist-panel glass" id="mu-list">
+      <div class="mu-list-head">
+        <h2 id="mu-list-title">播放列表</h2>
+        <span class="mono" id="mu-list-count"></span>
+      </div>
+      <ol class="mu-tracks" id="mu-tracks"></ol>
+    </section>
+
+    <section class="mu-setup glass" id="mu-setup" hidden>
+      <h2>还没接上音乐</h2>
+      <p id="mu-setup-msg">在 Cloudflare 给 Worker <span class="mono">yaoran-api</span> 配好环境变量就能听：</p>
+      <ul class="mu-setup-list">
+        <li><span class="mono">MUSIC_API</span> — 自建网易云 API 的地址，例如 <span class="mono">https://music-api.example.com</span></li>
+        <li><span class="mono">MUSIC_PLAYLIST</span> — 歌单 id（就是歌单链接里 <span class="mono">id=</span> 后面那串数字）</li>
+        <li><span class="mono">MUSIC_COOKIE</span> — 可选，登录后的 cookie，能拿到更高码率和部分版权曲</li>
+      </ul>
+      <p class="muted">配好后刷新这页就行，不需要重新部署前端。</p>
+    </section>
+
+    <audio id="mu-audio" preload="none"></audio>
+  </div>
+</main>

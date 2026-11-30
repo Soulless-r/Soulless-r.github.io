@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音乐 · 幺然</title>
+<meta name="description" content="幺然在听什么：一个歌单，循环到底。">
+<link rel="canonical" href="https://wyr.de5.net/music.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<meta name="robots" content="index,follow">
+
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="mask-icon" href="/assets/img/favicon.svg" color="#05070f">
+<link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="幺然 · RSS" href="/rss.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="音乐 · 幺然">
+<meta property="og:description" content="幺然在听什么：一个歌单，循环到底。">
+<meta property="og:url" content="https://wyr.de5.net/music.html">
+<meta property="og:site_name" content="幺然">
+<meta property="og:image" content="/assets/img/logo-hero.svg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/css/main.css?v=965b009b">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/index.html" aria-label="幺然 · 首页">
+    <img class="brand-mark" src="/assets/img/logo-mark.svg" width="34" height="34" alt="" decoding="async">
+    <span class="brand-text"><b>幺然</b></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单">
+    <span></span><span></span>
+  </button>
+  <nav class="nav-links" id="nav-links" aria-label="主导航">
+    <a href="/index.html" data-nav="home">首页</a>
+    <a href="/blog.html" data-nav="blog">文章</a>
+    <a href="/moments.html" data-nav="moments">说说</a>
+    <a href="/gallery.html" data-nav="gallery">相册</a>
+    <a href="/music.html" data-nav="music" aria-current="page">音乐</a>
+    <a href="/timeline.html" data-nav="timeline">时间轴</a>
+    <a href="/friends.html" data-nav="friends">友链</a>
+    <a href="/board.html" data-nav="board">留言</a>
+    <a href="/about.html" data-nav="about">关于</a>
+  </nav>
+  <button class="nav-theme" id="theme-toggle" type="button" aria-label="切换到亮色主题" aria-pressed="false">
+    <svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+  </button>
+  <button class="nav-search" id="search-open" type="button" aria-label="搜索站内内容（快捷键 斜杠 或 Command K）">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"></circle><path d="M15.2 15.2 20 20"></path></svg>
+  </button>
+</header>
+
+<main id="main">
+  <div class="container">
+    <header class="page-head" data-reveal>
+      <p class="eyebrow"><i></i>音乐</p>
+      <h1>在听什么</h1>
+      <p class="lede">一个歌单，循环到底。点开就放，切页面就停。</p>
+    </header>
+
+    <section class="music glass" id="music" data-reveal>
+      <div class="mu-cover-wrap">
+        <div class="mu-ring" aria-hidden="true"></div>
+        <div class="mu-ring mu-ring--2" aria-hidden="true"></div>
+        <img class="mu-cover" id="mu-cover" alt="" width="220" height="220" decoding="async">
+      </div>
+
+      <div class="mu-main">
+        <div class="mu-meta">
+          <p class="mu-playlist" id="mu-playlist">正在连接音乐…</p>
+          <h2 class="mu-title" id="mu-title">—</h2>
+          <p class="mu-artist" id="mu-artist">选一首开始</p>
+        </div>
+
+        <div class="mu-progress">
+          <span class="mu-time mono" id="mu-cur">0:00</span>
+          <input class="mu-range" id="mu-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度">
+          <span class="mu-time mono" id="mu-dur">0:00</span>
+        </div>
+
+        <div class="mu-controls">
+          <button class="mu-btn" id="mu-mode" type="button" aria-label="列表循环">列表循环</button>
+          <button class="mu-btn mu-btn--icon" id="mu-prev" type="button" aria-label="上一首">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12M8 12l8-6v12z"/></svg>
+          </button>
+          <button class="mu-play" id="mu-play" type="button" aria-label="播放">
+            <svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 7h1.8v10H9zM13.2 7H15v10h-1.8z"/></svg>
+          </button>
+          <button class="mu-btn mu-btn--icon" id="mu-next" type="button" aria-label="下一首">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6v12M16 12L8 6v12z"/></svg>
+          </button>
+          <div class="mu-vol">
+            <button class="mu-btn mu-btn--icon" id="mu-mute" type="button" aria-label="静音">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg>
+            </button>
+            <input class="mu-range mu-range--vol" id="mu-vol" type="range" min="0" max="100" value="70" step="1" aria-label="音量">
+          </div>
+          <button class="mu-btn" id="mu-list-toggle" type="button" aria-expanded="true">播放列表</button>
+        </div>
+      </div>
+
+      <div class="mu-lyric" id="mu-lyric" aria-live="polite">
+        <p class="mu-lyric-line is-active" id="mu-lyric-line">暂无歌词</p>
+      </div>
+    </section>
+
+    <section class="mu-playlist-panel glass" id="mu-list">
+      <div class="mu-list-head">
+        <h2 id="mu-list-title">播放列表</h2>
+        <span class="mono" id="mu-list-count"></span>
+      </div>
+      <ol class="mu-tracks" id="mu-tracks"></ol>
+    </section>
+
+    <section class="mu-setup glass" id="mu-setup" hidden>
+      <h2>还没接上音乐</h2>
+      <p id="mu-setup-msg">在 Cloudflare 给 Worker <span class="mono">yaoran-api</span> 配好环境变量就能听：</p>
+      <ul class="mu-setup-list">
+        <li><span class="mono">MUSIC_API</span> — 自建网易云 API 的地址，例如 <span class="mono">https://music-api.example.com</span></li>
+        <li><span class="mono">MUSIC_PLAYLIST</span> — 歌单 id（就是歌单链接里 <span class="mono">id=</span> 后面那串数字）</li>
+        <li><span class="mono">MUSIC_COOKIE</span> — 可选，登录后的 cookie，能拿到更高码率和部分版权曲</li>
+      </ul>
+      <p class="muted">配好后刷新这页就行，不需要重新部署前端。</p>
+    </section>
+
+    <audio id="mu-audio" preload="none"></audio>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="brand-block">
+        <a class="brand" href="/index.html">
+          <img class="brand-mark" src="/assets/img/logo-mark.svg" width="30" height="30" alt="" loading="lazy" decoding="async">
+          <span class="brand-text"><b>幺然</b></span>
+        </a>
+        <p>一个人的工作台与日记。写漏洞笔记、拍航拍、整理课本，偶尔写点别的。</p>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h4>站点</h4>
+          <a href="/index.html">首页</a>
+          <a href="/blog.html">文章</a>
+          <a href="/projects.html">项目</a>
+          <a href="/gallery.html">相册</a>
+          <a href="/moments.html">说说</a>
+          <a href="/music.html">音乐</a>
+          <a href="/timeline.html">时间轴</a>
+          <a href="/friends.html">友链</a>
+          <a href="/board.html">留言</a>
+          <a href="/about.html">关于</a>
+        </div>
+        <div class="col">
+          <h4>订阅</h4>
+          <a href="/rss.xml">RSS 订阅</a>
+          <a href="mailto:1613584323@qq.com">写信给我</a>
+        </div>
+        <div class="col">
+          <h4>别处</h4>
+          <a href="https://github.com/Soulless-r" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/Soulless886" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 王一然</span>
+      <span>手写 HTML / CSS / Node · 无框架</span>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js?v=965b009b" defer></script>
+<script src="/assets/js/search.js?v=965b009b" defer></script>
+<script src="/assets/js/theme.js?v=965b009b" defer></script>
+<script src="/assets/js/music.js?v=965b009b" defer></script>
+</body>
+</html>
