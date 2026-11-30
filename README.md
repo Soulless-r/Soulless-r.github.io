@@ -428,6 +428,21 @@ POST /zones/c57554cde019b714df9f319eb8fcc5a0/purge_cache
 - **编辑**：点「编辑」把整篇（front matter + 正文）载回「写文章」表单，标题、日期、摘要、标签、正文都能改；编辑态下 slug 锁定（要换文件名就新建一篇），保存按钮变成「保存修改」，走的是同一套覆盖逻辑。
 - **删除**：确认后删掉仓库里的那个 `.md`，Actions 构建时会把对应的 `posts/<slug>.html` 一起清掉，不留死链。
 - 相关接口：`GET /api/admin/posts` 列表（含正文）、`GET /api/admin/posts?slug=x` 单篇、`POST {action:"delete", slug}` 删除。
+- 面板里的「看最新相册 / 看最新文章」链接带时间戳，能绕过浏览器缓存，删改后想立刻确认用它们。
+
+### 后台删改之后，本地要先对齐
+
+后台的删改只发生在 GitHub 仓库上，本地 `content/` 还留着旧文件；而 `scripts/deploy-github.mjs` 是「本地镜像到远端」，直接跑就会把刚删掉的照片又推回去。
+
+所以后台动过相册/文章之后，先在本地跑一遍：
+
+```powershell
+node scripts\sync-content.mjs   # 删掉本地比远端多的 content/ 文件，并列出反向差异
+node scripts\build.mjs
+node scripts\deploy-github.mjs
+```
+
+`content/brand/` 是本地设计源（`SKIP_DIRS` 里，不推远端），脚本刻意跳过它。
 
 ---
 
